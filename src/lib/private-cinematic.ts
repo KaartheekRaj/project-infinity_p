@@ -6,22 +6,16 @@ const exportRoot = path.join(
   process.cwd(),
   "Insta_feed",
   "json_format",
-  "Html_Format_inbox",
+  "your_instagram_activity",
   "poojitha_1343277104115430",
   "photos",
 );
 
 // Add, replace, or reorder photos here. The files remain in the ignored export folder.
 const photoAssets = [
-  { id: "garden", 
-    // file: "1613357166948625.jpg",
-     caption: "A little piece of sunshine", layout: "hero" },
-  { id: "portrait", 
-    // file: "1075158211776236.jpg",
-     caption: "My favourite view", layout: "upper" },
-  { id: "saree", 
-    // file: "2520372508477194.jpg", 
-    caption: "A moment I want to keep", layout: "lower" },
+  { id: "garden", file: "1613357166948625.jpg", caption: "A little piece of sunshine", layout: "hero" },
+  { id: "portrait", file: "1075158211776236.jpg", caption: "My favourite view", layout: "upper" },
+  { id: "saree", file: "2520372508477194.jpg", caption: "A moment I want to keep", layout: "lower" },
 ] as const;
 
 // RECAP CONTENT: add or replace messages here. Keep atMs between 0 and durationMs.
@@ -29,7 +23,7 @@ const photoAssets = [
 export const privateRecap = {
   durationMs: 10_000,
   dateRange: "JUL 31 — SEP 27, 2026",
-  title: "Sixty days, a thousand little reasons",
+  title: "A thousand little reasons",
   messages: [
     {
       id: "july-care",
@@ -90,6 +84,23 @@ export const privateRecap = {
   ],
   photos: photoAssets,
 } as const;
+
+export function getRelationshipDays(now = new Date()) {
+  const dateParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(now);
+  const getPart = (type: string) => Number(dateParts.find((part) => part.type === type)?.value);
+  const today = Date.UTC(getPart("year"), getPart("month") - 1, getPart("day"));
+  const firstConversation = Date.UTC(2026, 6, 21);
+  return Math.max(0, Math.floor((today - firstConversation) / 86_400_000));
+}
+
+export function getPrivateRecapTitle() {
+  return `${getRelationshipDays()} days, a thousand little reasons`;
+}
 
 export function getPrivatePhotoPath(id: string) {
   const photo = photoAssets.find((asset) => asset.id === id);

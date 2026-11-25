@@ -2,11 +2,14 @@
 
 import {
   createContext,
+  useEffect,
   ReactNode,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import UnlockNavbar from "./unlock-navbar";
 
 type UnlockContextType = {
@@ -27,8 +30,34 @@ export function useUnlock() {
   return context;
 }
 
-export default function SiteShell({ children }: { children: ReactNode }) {
-  const [isUnlocked, setIsUnlocked] = useState(false);
+export default function SiteShell({ children, initialUnlocked }: { children: ReactNode; initialUnlocked: boolean }) {
+  const pathname = usePathname();
+  const [isUnlocked, setIsUnlocked] = useState(initialUnlocked && pathname !== "/");
+  const previousPathname = useRef(pathname);
+  const isInitialRender = useRef(true);
+
+  useEffect(() => {
+    const wasInitialRender = isInitialRender.current;
+    const returnedHome = previousPathname.current !== pathname && pathname === "/";
+    previousPathname.current = pathname;
+    isInitialRender.current = false;
+
+    const shouldClearSession = pathname === "/" && (
+      (wasInitialRender && initialUnlocked) || (returnedHome && isUnlocked)
+    );
+    if (!shouldClearSession) return;
+
+    let isCurrent = true;
+    void fetch("/api/login", { method: "DELETE" })
+      .then((response) => {
+        if (response.ok && isCurrent) setIsUnlocked(false);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [initialUnlocked, isUnlocked, pathname]);
 
   const value = useMemo(
     () => ({
@@ -41,7 +70,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <UnlockContext.Provider value={value}>
-      <UnlockNavbar isUnlocked={isUnlocked} />
+      <UnlockNavbar isUnlocked={isUnlocked} onLock={value.lockSite} />
       {children}
     </UnlockContext.Provider>
   );

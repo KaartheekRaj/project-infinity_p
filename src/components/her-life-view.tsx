@@ -1,0 +1,99 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { herLifePhotos } from "@/lib/her-life-photos";
+import styles from "./her-life-gallery.module.css";
+
+type HerLifeVideo = { path: string; date: string; title: string };
+
+const photosPerPage = 4;
+const photoLayouts = ["her-photo--childhood", "her-photo--stage", "her-photo--dance", "her-photo--portrait"];
+const pageCount = Math.ceil(herLifePhotos.length / photosPerPage);
+
+function mediaUrl(path: string) {
+  return "/api/private/chats/media?path=" + encodeURIComponent(path);
+}
+
+export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
+  const [page, setPage] = useState(0);
+  const [activeTab, setActiveTab] = useState<"photos" | "videos">("photos");
+  const visiblePhotos = herLifePhotos.slice(page * photosPerPage, (page + 1) * photosPerPage);
+  const firstSlot = page * photosPerPage + 1;
+  const lastSlot = Math.min(firstSlot + photosPerPage - 1, herLifePhotos.length);
+
+  return (
+    <main className="her-life-page">
+      <div className="her-life-aurora" aria-hidden="true" />
+      <header className="her-life-heading">
+        <p className="her-life-eyebrow">HER LIFE · BEFORE US, AND ALWAYS HER OWN</p>
+        <h1>She was already<br /><em>her own universe.</em></h1>
+        <p className="her-life-intro">A little gallery for all the bright moments that make her, her.</p>
+        <span className="her-life-stamp">HER<br />OWN<br />STORY</span>
+      </header>
+
+      <div className={styles.tabs} role="tablist" aria-label="Her Life collection">
+        <button type="button" role="tab" aria-selected={activeTab === "photos"} className={activeTab === "photos" ? styles.activeTab : ""} onClick={() => setActiveTab("photos")}>
+          Photos <span>{herLifePhotos.length}</span>
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === "videos"} className={activeTab === "videos" ? styles.activeTab : ""} onClick={() => setActiveTab("videos")}>
+          Videos she shared <span>{videos.length}</span>
+        </button>
+      </div>
+
+      {activeTab === "photos" ? (
+        <>
+          <section className="her-life-gallery" aria-label={`Her Life photo frames ${firstSlot} to ${lastSlot}`}>
+            {visiblePhotos.map((photo, index) => (
+              <figure className={`her-photo ${photoLayouts[index]}`} key={photo.slot}>
+                <div className="her-photo-image">
+                  <Image
+                    src={mediaUrl(photo.path)}
+                    alt={photo.alt}
+                    fill
+                    sizes={index === 0 ? "(max-width: 760px) 90vw, 42vw" : "(max-width: 760px) 75vw, 25vw"}
+                    style={{ objectPosition: "center 12%" }}
+                    unoptimized
+                  />
+                </div>
+                <figcaption>
+                  <span>{photo.label}</span>
+                  <time>{photo.date}</time>
+                </figcaption>
+              </figure>
+            ))}
+          </section>
+
+          <nav className={styles.controls} aria-label="Photo gallery pages">
+            <button type="button" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>
+              <span aria-hidden="true">←</span> Previous
+            </button>
+            <span className={styles.count}>FRAMES {String(firstSlot).padStart(2, "0")}–{String(lastSlot).padStart(2, "0")} <i>·</i> PAGE {String(page + 1).padStart(2, "0")} / {String(pageCount).padStart(2, "0")}</span>
+            <button type="button" onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))} disabled={page === pageCount - 1}>
+              Next <span aria-hidden="true">→</span>
+            </button>
+          </nav>
+        </>
+      ) : (
+        <section className={styles.videoGrid} aria-label="Videos she shared">
+          {videos.map((video) => (
+            <figure className={styles.videoCard} key={video.path}>
+              <video controls playsInline preload="metadata" aria-label={video.title}>
+                <source src={mediaUrl(video.path)} type="video/mp4" />
+                Your browser does not support video playback.
+              </video>
+              <figcaption>
+                <span>{video.title}</span>
+                <time>{video.date} · SHARED BY HER</time>
+              </figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
+
+      <footer className="her-life-note">
+        <p>Real photographs and little moving memories from her own album.</p>
+      </footer>
+    </main>
+  );
+}

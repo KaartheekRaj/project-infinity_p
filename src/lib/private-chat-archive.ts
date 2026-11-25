@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { get, list, put } from "@vercel/blob";
 
 export type PrivateChatMessage = {
   id: string;
@@ -43,9 +44,11 @@ const exportRoot = path.join(
   "your_instagram_activity",
   "poojitha_1343277104115430",
 );
+const blobPrefix = "project-infinity/";
 const timezone = "Asia/Kolkata";
 const selfName = "Kaartheek.raj";
 const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
+const videoExtensions = new Set([".mp4"]);
 const imageContentTypes: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -53,6 +56,7 @@ const imageContentTypes: Record<string, string> = {
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".avif": "image/avif",
+  ".mp4": "video/mp4",
 };
 const latin1Utf8Sequence = /[\u00c2-\u00f4][\u0080-\u00bf]{1,3}/g;
 const strictUtf8Decoder = new TextDecoder("utf-8", { fatal: true });
@@ -60,15 +64,41 @@ const strictUtf8Decoder = new TextDecoder("utf-8", { fatal: true });
 let cachedSignature = "";
 let cachedMessages: PrivateChatMessage[] = [];
 
-async function findArchiveFiles(directory: string): Promise<{ messages: string[]; media: string[] }> {
-  const entries = await readdir(directory, { withFileTypes: true });
+function isBlobStorageEnabled() {
+  if (process.env.PRIVATE_ARCHIVE_STORAGE === "local") return false;
+  return process.env.PRIVATE_ARCHIVE_STORAGE === "blob"
+    || process.env.VERCEL === "1"
+    || Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
+function safeArchivePath(relativePath: string) {
+  const normalized = relativePath.replaceAll("\\", "/");
+  const segments = normalized.split("/");
+  if (!normalized || normalized.startsWith("/") || segments.some((segment) => !segment || segment === "." || segment === "..")) {
+    throw new Error("Invalid private archive path.");
+  }
+  return normalized;
+}
+
+async function findArchiveFiles(relativeDirectory = ""): Promise<{ messages: string[]; media: string[] }> {
+  const directory = path.join(exportRoot, ...relativeDirectory.split("/").filter(Boolean));
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+      return { messages: [], media: [] };
+    }
+    throw error;
+  }
   const nested = await Promise.all(
     entries.map(async (entry) => {
-      const fullPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) return findArchiveFiles(fullPath);
+      const relativePath = path.posix.join(relativeDirectory, entry.name);
+      if (entry.isDirectory()) return findArchiveFiles(relativePath);
       if (!entry.isFile()) return { messages: [], media: [] };
-      if (/^message_\d+\.json$/i.test(entry.name)) return { messages: [fullPath], media: [] };
-      if (imageExtensions.has(path.extname(entry.name).toLocaleLowerCase())) return { messages: [], media: [fullPath] };
+      if (/^message_\d+\.json$/i.test(entry.name)) return { messages: [relativePath], media: [] };
+      const extension = path.extname(entry.name).toLocaleLowerCase();
+      if (imageExtensions.has(extension) || videoExtensions.has(extension)) return { messages: [], media: [relativePath] };
       return { messages: [], media: [] };
     }),
   );
@@ -76,6 +106,67 @@ async function findArchiveFiles(directory: string): Promise<{ messages: string[]
     messages: nested.flatMap((result) => result.messages),
     media: nested.flatMap((result) => result.media),
   };
+}
+
+async function archiveManifest() {
+  if (!isBlobStorageEnabled()) {
+    const archiveFiles = await findArchiveFiles();
+    const filePaths = [...archiveFiles.messages, ...archiveFiles.media];
+    const signature = (await Promise.all(filePaths.map(async (relativePath) => {
+      const details = await stat(path.join(exportRoot, ...relativePath.split("/")));
+      return `${relativePath}:${details.size}:${details.mtimeMs}`;
+    }))).join("|");
+    return { ...archiveFiles, signature };
+  }
+
+  const blobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: blobPrefix, limit: 1000, cursor });
+    blobs.push(...page.blobs);
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+
+  const messages: string[] = [];
+  const media: string[] = [];
+  for (const blob of blobs) {
+    const relativePath = blob.pathname.slice(blobPrefix.length);
+    const basename = path.posix.basename(relativePath);
+    if (/^message_\d+\.json$/i.test(basename)) messages.push(relativePath);
+    else if (imageExtensions.has(path.posix.extname(relativePath).toLocaleLowerCase()) || videoExtensions.has(path.posix.extname(relativePath).toLocaleLowerCase())) media.push(relativePath);
+  }
+
+  messages.sort();
+  media.sort();
+  const signature = blobs.map((blob) => `${blob.pathname}:${blob.size}:${blob.etag}`).sort().join("|");
+  return { messages, media, signature };
+}
+
+async function readArchiveFile(relativePath: string) {
+  const safePath = safeArchivePath(relativePath);
+  if (isBlobStorageEnabled()) {
+    const blob = await get(`${blobPrefix}${safePath}`, { access: "private", useCache: false });
+    if (!blob || blob.statusCode !== 200) throw new Error(`Private archive file is missing: ${safePath}`);
+    return new Uint8Array(await new Response(blob.stream).arrayBuffer());
+  }
+  return new Uint8Array(await readFile(path.join(exportRoot, ...safePath.split("/"))));
+}
+
+async function writeArchiveFile(relativePath: string, content: string) {
+  const safePath = safeArchivePath(relativePath);
+  if (isBlobStorageEnabled()) {
+    await put(`${blobPrefix}${safePath}`, content, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json; charset=utf-8",
+    });
+    return;
+  }
+
+  const absolutePath = path.join(exportRoot, ...safePath.split("/"));
+  await mkdir(path.dirname(absolutePath), { recursive: true });
+  await writeFile(absolutePath, content, { encoding: "utf8", flag: "wx" });
 }
 
 function localDateKey(timestamp: number) {
@@ -99,8 +190,7 @@ function importFilePath(content: string) {
   const hash = createHash("sha256").update(content).digest("hex");
   const numericHash = BigInt(`0x${hash}`).toString(10);
   return {
-    absolute: path.join(exportRoot, "weekly_imports", `message_${numericHash}.json`),
-    relative: path.join("weekly_imports", `message_${numericHash}.json`),
+    relative: path.posix.join("weekly_imports", `message_${numericHash}.json`),
   };
 }
 
@@ -133,7 +223,7 @@ function readReactions(value: unknown): PrivateChatReaction[] {
 function mediaIndex(files: string[]) {
   const index = new Map<string, string[]>();
   for (const file of files) {
-    const name = path.basename(file).toLocaleLowerCase();
+    const name = path.posix.basename(file).toLocaleLowerCase();
     index.set(name, [...(index.get(name) ?? []), file]);
   }
   return index;
@@ -157,14 +247,14 @@ function readPhotos(value: unknown, index: Map<string, string[]>, preferredFolde
     const basename = path.posix.basename(decodedUri).toLocaleLowerCase();
     const candidates = index.get(basename) ?? [];
     const file = candidates.find((candidate) =>
-      path.basename(path.dirname(candidate)).toLocaleLowerCase() === preferredFolder,
+      path.posix.basename(path.posix.dirname(candidate)).toLocaleLowerCase() === preferredFolder,
     ) ?? (candidates.length === 1 ? candidates[0] : undefined);
     if (!file) {
       unavailable += 1;
       continue;
     }
 
-    const relativePath = path.relative(exportRoot, file).split(path.sep).join("/");
+    const relativePath = file;
     const url = `/api/private/chats/media?path=${encodeURIComponent(relativePath)}`;
     found.set(relativePath, { id: relativePath, url, alt: "A shared photo from this conversation" });
   }
@@ -187,7 +277,7 @@ function parseMessageExport(
   const thread = typeof metadata.thread_path === "string" && metadata.thread_path.trim()
     ? metadata.thread_path
     : fallbackThread;
-  const messageNumber = /^message_(\d+)\.json$/i.exec(path.basename(fallbackThread))?.[1];
+  const messageNumber = /^message_(\d+)\.json$/i.exec(path.posix.basename(fallbackThread))?.[1];
   const preferredPhotoFolder = messageNumber
     ? Number(messageNumber) === 1 ? "photos" : `photos${messageNumber}`
     : "";
@@ -247,10 +337,10 @@ async function loadMessages(files: string[], imageFiles: string[]): Promise<Priv
   const images = mediaIndex(imageFiles);
   const unique = new Map<string, PrivateChatMessage>();
   for (const file of files) {
-    const parsed: unknown = JSON.parse(await readFile(file, "utf8"));
+    const parsed: unknown = JSON.parse(Buffer.from(await readArchiveFile(file)).toString("utf8"));
     let messages: PrivateChatMessage[];
     try {
-      messages = parseMessageExport(parsed, path.relative(exportRoot, file), images);
+      messages = parseMessageExport(parsed, file, images);
     } catch {
       continue;
     }
@@ -271,16 +361,10 @@ async function loadMessages(files: string[], imageFiles: string[]): Promise<Priv
 }
 
 async function getAllMessages() {
-  const archiveFiles = await findArchiveFiles(exportRoot);
+  const archiveFiles = await archiveManifest();
   const files = archiveFiles.messages.sort();
   const imageFiles = archiveFiles.media.sort();
-  const signatures = await Promise.all(
-    [...files, ...imageFiles].map(async (file) => {
-      const details = await stat(file);
-      return `${file}:${details.size}:${details.mtimeMs}`;
-    }),
-  );
-  const signature = signatures.join("|");
+  const signature = archiveFiles.signature;
 
   if (signature !== cachedSignature) {
     cachedMessages = await loadMessages(files, imageFiles);
@@ -378,12 +462,10 @@ export async function previewPrivateChatImports(inputs: ChatExportInput[]) {
 
 export async function importPrivateChatExports(inputs: ChatExportInput[]) {
   const { files, preview } = await prepareChatImports(inputs);
-  const importDirectory = path.join(exportRoot, "weekly_imports");
-  await mkdir(importDirectory, { recursive: true });
 
   for (const file of files) {
     try {
-      await writeFile(file.absolute, file.content, { encoding: "utf8", flag: "wx" });
+      await writeArchiveFile(file.relative, file.content);
     } catch (error) {
       if (!error || typeof error !== "object" || !("code" in error) || error.code !== "EEXIST") throw error;
     }
@@ -399,15 +481,28 @@ export async function importPrivateChatExports(inputs: ChatExportInput[]) {
   };
 }
 
-export async function readPrivateChatImage(relativePath: string) {
+export async function readPrivateChatMedia(relativePath: string) {
   if (!relativePath || relativePath.length > 1024 || relativePath.includes("\0")) return null;
-  const extension = path.extname(relativePath).toLocaleLowerCase();
+  let safePath: string;
+  try {
+    safePath = safeArchivePath(relativePath);
+  } catch {
+    return null;
+  }
+  const extension = path.posix.extname(safePath).toLocaleLowerCase();
   const contentType = imageContentTypes[extension];
   if (!contentType) return null;
+  const maxSize = videoExtensions.has(extension) ? 50 * 1024 * 1024 : 25 * 1024 * 1024;
 
   try {
+    if (isBlobStorageEnabled()) {
+      const blob = await get(`${blobPrefix}${safePath}`, { access: "private", useCache: false });
+      if (!blob || blob.statusCode !== 200 || blob.blob.size > maxSize) return null;
+      return { bytes: new Uint8Array(await new Response(blob.stream).arrayBuffer()), contentType };
+    }
+
     const root = await realpath(exportRoot);
-    const requestedPath = path.resolve(root, relativePath.replaceAll("\\", "/"));
+    const requestedPath = path.resolve(root, ...safePath.split("/"));
     const resolvedPath = await realpath(requestedPath);
     const relativeToRoot = path.relative(root, resolvedPath);
     if (
@@ -418,7 +513,7 @@ export async function readPrivateChatImage(relativePath: string) {
     ) return null;
 
     const details = await stat(resolvedPath);
-    if (!details.isFile() || details.size > 25 * 1024 * 1024) return null;
+    if (!details.isFile() || details.size > maxSize) return null;
     return { bytes: new Uint8Array(await readFile(resolvedPath)), contentType };
   } catch {
     return null;

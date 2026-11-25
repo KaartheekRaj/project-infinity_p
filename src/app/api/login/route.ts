@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { createPrivateSession, passwordMatches } from "@/lib/private-session";
+import { createPrivateSession, deletePrivateSession, passwordMatches } from "@/lib/private-session";
+
+export async function DELETE() {
+  await deletePrivateSession();
+  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(request: Request) {
   let body: unknown;

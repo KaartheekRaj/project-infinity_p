@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "infinity_session";
+const SESSION_VERSION = "2";
 const SESSION_SECONDS = 60 * 60 * 8;
 
 function sessionSecret() {
@@ -13,7 +14,7 @@ function sessionSecret() {
 }
 
 function signature(value: string) {
-  return createHmac("sha256", sessionSecret()).update(value).digest("hex");
+  return createHmac("sha256", sessionSecret()).update(`${SESSION_VERSION}:${value}`).digest("hex");
 }
 
 export function passwordMatches(input: string) {
@@ -33,8 +34,12 @@ export async function createPrivateSession() {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_SECONDS,
   });
+}
+
+export async function deletePrivateSession() {
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAME);
 }
 
 export async function hasPrivateSession() {

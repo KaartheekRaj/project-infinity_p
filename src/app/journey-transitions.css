@@ -1,0 +1,19 @@
+.journey-card {
+  animation-duration: 0.42s;
+}
+
+.journey-scene {
+  animation-duration: 0.24s;
+}
+
+.journey-note {
+  animation-duration: 0.3s;
+}
+
+.journey-shell--closing {
+  animation-duration: 0.8s;
+}
+
+.journey-shell--closing .journey-card {
+  animation-duration: 0.72s;
+}

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CSSProperties, FormEvent, useState } from "react";
+import { CSSProperties, FormEvent, useCallback, useState } from "react";
 import { useUnlock } from "@/components/site-shell";
 import { CINEMATIC_INTRO_ENABLED } from "@/lib/cinematic-settings";
 import { isConfiguredBirthday } from "@/lib/birthday-settings";
+import LoveJourney from "@/components/love-journey";
 
 type FloatingItem = {
   id: number;
@@ -134,11 +135,14 @@ const floatingItems: FloatingItem[] = [
 export default function Home() {
   const [password, setPassword] = useState("");
   const [passwordStatus, setPasswordStatus] = useState<
-    "idle" | "wrong" | "correct"
+    "idle" | "wrong" | "correct" | "error"
   >("idle");
+  const [passwordError, setPasswordError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { unlockSite, isUnlocked } = useUnlock();
   const router = useRouter();
+  const finishJourney = useCallback(() => setShowPassword(true), []);
 
   async function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -147,6 +151,7 @@ export default function Home() {
 
     setIsSubmitting(true);
     setPasswordStatus("idle");
+    setPasswordError("");
     try {
       const response = await fetch("/api/login", {
         method: "POST",
@@ -165,12 +170,26 @@ export default function Home() {
         router.replace(nextPath);
         return;
       }
-      setPasswordStatus("wrong");
+      if (response.status === 401) {
+        setPasswordStatus("wrong");
+      } else {
+        setPasswordStatus("error");
+        setPasswordError(
+          `The login service returned an error (${response.status}). Please try again.`,
+        );
+      }
     } catch {
-      setPasswordStatus("wrong");
+      setPasswordStatus("error");
+      setPasswordError(
+        "Could not reach the login service. Check your connection and try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (!showPassword) {
+    return <LoveJourney onComplete={finishJourney} />;
   }
 
   return (
@@ -235,7 +254,7 @@ export default function Home() {
                 you.”
               </p>
 
-              <form onSubmit={unlock} className="unlock-form">
+              <form onSubmit={unlock} className="unlock-form" autoComplete="off">
                 <div className="input-wrap">
                   <span className="input-icon">✦</span>
                   <input
@@ -246,11 +265,12 @@ export default function Home() {
                     onChange={(event) => {
                       setPassword(event.target.value);
                       setPasswordStatus("idle");
+                      setPasswordError("");
                     }}
                     placeholder="Enter the secret key"
                     className="secret-input"
                     required
-                    autoComplete="current-password"
+                    autoComplete="new-password"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
@@ -268,12 +288,14 @@ export default function Home() {
                 {passwordStatus !== "idle" ? (
                   <p
                     className={`password-feedback ${passwordStatus === "correct" ? "password-feedback-success" : "password-feedback-error"}`}
-                    role={passwordStatus === "wrong" ? "alert" : "status"}
+                    role={passwordStatus === "correct" ? "status" : "alert"}
                     aria-live="polite"
                   >
                     {passwordStatus === "correct"
                       ? "Correct password. Opening your universe..."
-                      : "That key does not open this universe, Bangaram."}
+                      : passwordStatus === "wrong"
+                        ? "That key does not open this universe, Bangaram."
+                        : passwordError}
                   </p>
                 ) : null}
               </form>
@@ -289,7 +311,10 @@ export default function Home() {
                 Under a sky full of little wishes, every memory is waiting for
                 you.
               </p>
-              <Link href="/story" className="story-link">
+              <Link
+                href={isConfiguredBirthday() ? "/birthday-opening" : CINEMATIC_INTRO_ENABLED ? "/opening" : "/story"}
+                className="story-link"
+              >
                 Enter the story
               </Link>
             </>

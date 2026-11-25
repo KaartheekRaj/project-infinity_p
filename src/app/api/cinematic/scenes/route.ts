@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasPrivateSession } from "@/lib/private-session";
-import { privateRecap } from "@/lib/private-cinematic";
+import { getPrivateRecapTitle, privateRecap } from "@/lib/private-cinematic";
 
 export async function GET() {
   if (!(await hasPrivateSession())) {
@@ -18,6 +18,7 @@ export async function GET() {
 
   const recap = {
     ...privateRecap,
+    title: getPrivateRecapTitle(),
     messages,
     photos: photos.map((photo) => ({
       ...photo,

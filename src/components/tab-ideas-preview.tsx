@@ -6,12 +6,12 @@ import { useState } from "react";
 const concepts = [
   {
     id: "story", label: "Story", href: "/story", number: "01", eyebrow: "The opening sequence",
-    title: "A short film that becomes a map",
-    description: "The front door should feel like the first scene of a keepsake film: one beautiful welcome, then clear choices for where to wander.",
-    shape: "Cinematic cover + chapter menu",
-    experience: "She arrives at a night-sky cover, sees a brief dedication, then chooses a chapter. The recap can be replayed from here.",
-    youAdd: ["One dedication in your own words", "A preferred chapter order", "A few cover photos, if you want them"],
-    optional: "A 10–15 second soundtrack or voice note; only if it feels personal and comfortable.",
+    title: "A real-message timeline of how we began",
+    description: "The Story tab now opens with a cinematic welcome and follows the real milestones, with selected Instagram messages in their original words.",
+    shape: "Cinematic timeline + real chat moments",
+    experience: "She can move from the October 2025 meeting, to the first hello on July 21, 2026, and the September 2 call when she said yes. The longer archive stays in InstaChat.",
+    youAdd: ["A memory or caption she wants corrected", "A photo she is comfortable featuring", "A favorite chapter to revisit"],
+    optional: "A short soundtrack or voice note can be added later, only if it feels personal and comfortable.",
     scene: "story",
   },
   {
@@ -26,32 +26,32 @@ const concepts = [
   },
   {
     id: "her-life", label: "Her Life", href: "/her-life", number: "03", eyebrow: "Her story, on its own terms",
-    title: "A keepsake portrait, not a biography",
-    description: "Give her space as a whole person: childhood, passions, friendships, small wins, and the details she loves about herself.",
-    shape: "Editorial scrapbook with eras",
-    experience: "She can move through a few chosen life chapters, each with one photo, one short caption, and a detail that makes her smile.",
-    youAdd: ["A few moments you know she likes remembering", "Captions that celebrate her, without speaking for her", "The order or eras you want to start with"],
-    optional: "Photos or milestones she has shared with you and would be happy to see here. She can add or correct details later.",
+    title: "Her photos, framed with care",
+    description: "Her Life now uses selected images she shared in your Instagram chat, presented as a scrapbook without guessing the stories behind them.",
+    shape: "Private photo scrapbook",
+    experience: "A childhood glimpse, dance-stage frames, and a portrait sit in a keepsake gallery. Each image shows when she shared it; the captions leave room for her own meaning.",
+    youAdd: ["Her own captions, if she wants to add them", "Any photo she prefers to hide or replace", "A favorite memory in her own words"],
+    optional: "The pictures load through the private session-protected media route; they are not copied into the public site folder.",
     scene: "her-life",
   },
   {
     id: "my-life", label: "My Life", href: "/my-life", number: "04", eyebrow: "Your voice in the story",
-    title: "A private letter from you to her",
-    description: "This tab can show who you are outside the relationship, so the gift feels like an honest introduction rather than only a collection of couple memories.",
-    shape: "First-person journal + voice-note moments",
-    experience: "She opens short chapters written in your voice: a turning point, what you value, and what you hope she understands about you.",
-    youAdd: ["Three moments that shaped you", "One thing you admire about her", "A note about what you learned together"],
-    optional: "A short recorded reading of one chapter, with captions for silent viewing.",
+    title: "A sincere note from your point of view",
+    description: "My Life is now a first-person keepsake about the moments you have shared and the kind of care you want to keep showing.",
+    shape: "Personal letter + quiet margin notes",
+    experience: "She reads about your first meeting, your first conversation, and the September 2 call—with the details you gave, not an invented biography.",
+    youAdd: ["Anything you want to say more in your own voice", "A line she once told you that stayed with you", "A voice recording later, if you choose"],
+    optional: "The current note is text-only and can be edited whenever you want it to sound more like you.",
     scene: "my-life",
   },
   {
     id: "our-story", label: "Our Story", href: "/our-story", number: "05", eyebrow: "Two perspectives, one timeline",
-    title: "Milestones with both sides of the memory",
-    description: "Instead of a plain list, each chapter can hold the date, a photo, what you remember, and an optional note about what she remembers.",
-    shape: "Crossing timelines + milestone scenes",
-    experience: "She follows a path from first hello to today, opens a milestone, and sees a small scene rather than a wall of text.",
-    youAdd: ["Approximate dates are fine", "A sentence about what you remember", "Photos or chat excerpts you specifically choose"],
-    optional: "Her own version of each moment, added later if she wants to. Leave unknown dates marked as approximate.",
+    title: "The real milestones, kept in order",
+    description: "Our Story shows the meeting on October 7, 2025, the first conversation on July 21, 2026, and the call on September 2, 2026.",
+    shape: "Relationship timeline",
+    experience: "Each entry uses the dates and details you shared. The call is described as a remembered milestone—not as a copied Instagram transcript.",
+    youAdd: ["A photo for a milestone, if you both like", "Her version of a moment, only if she wants", "A correction whenever a detail changes"],
+    optional: "Keep private chat excerpts in Story or InstaChat rather than duplicating long messages everywhere.",
     scene: "our-story",
   },
   {
@@ -76,22 +76,22 @@ const concepts = [
   },
   {
     id: "future", label: "Future", href: "/future", number: "08", eyebrow: "Possibilities to choose together",
-    title: "A wish garden that can grow or change",
-    description: "Keep hopes light and mutual. Separate things you dream about from plans you have both agreed to make.",
-    shape: "Interactive wish garden + birthday chapter",
-    experience: "She can browse places, little experiences, and future notes. A shared item can move from ‘someday’ to ‘planned’ only when you both choose.",
-    youAdd: ["Places you would like to visit", "Small activities, not only big promises", "A birthday message for December 4"],
-    optional: "A ‘we did this’ memory after a wish happens, so the page celebrates real moments too.",
+    title: "A gentle wish garden, with no pressure",
+    description: "Future now offers small, open-ended ideas rather than presenting unconfirmed plans as promises.",
+    shape: "Interactive wishes to choose together",
+    experience: "Tap a little day out, a tradition, or a someday list to reveal a note. Nothing is marked as planned until both of you choose it.",
+    youAdd: ["A wish you both want to keep", "A real place or activity when you decide", "A memory after you do something together"],
+    optional: "The current selection is only an on-page preview; no wish is sent or saved to a shared account.",
     scene: "future",
   },
   {
     id: "people", label: "People", href: "/people", number: "09", eyebrow: "The circle around the memories",
-    title: "A constellation, with privacy controls",
-    description: "Show only the people who matter to the stories. Keep relationships warm and simple, and avoid exposing anyone’s private details.",
-    shape: "Small relationship constellation",
-    experience: "She taps a person to see a name, a short connection, and memories they are part of, where that person is comfortable being included.",
-    youAdd: ["Names or nicknames she is comfortable seeing", "How each person connects to a memory", "A short, kind description"],
-    optional: "Let her hide, rename, or remove a person card if she prefers.",
+    title: "A constellation that keeps people private",
+    description: "People now shows only the two partners at the center of this gift; unconfirmed relatives and friends are not invented or listed.",
+    shape: "Two-person constellation",
+    experience: "A small visual marks the relationship beginning on September 2, 2026, and leaves room to add others only when both of you are comfortable.",
+    youAdd: ["Names or nicknames with mutual agreement", "A person connected to a real memory", "Only details they are comfortable sharing"],
+    optional: "No family or friend names are displayed until you choose to add them.",
     scene: "people",
   },
 ] as const;
@@ -101,23 +101,23 @@ type Concept = (typeof concepts)[number];
 function Scene({ concept }: { concept: Concept }) {
   switch (concept.scene) {
     case "story":
-      return <div className="idea-scene idea-scene--story"><div className="story-scene__stars" /><span className="story-scene__brand">PROJECT INFINITY <i>∞</i></span><span className="story-scene__moon" /><p className="story-scene__label">A LITTLE UNIVERSE, MADE FOR YOU</p><strong>Every chapter<br />leads back to us.</strong><div className="story-scene__chapters"><span>Her life</span><span>My life</span><span>Our story</span></div><span className="story-scene__cta">Begin the journey&nbsp; ↗</span></div>;
+      return <div className="idea-scene idea-scene--story"><div className="story-scene__stars" /><span className="story-scene__brand">PROJECT INFINITY <i>∞</i></span><span className="story-scene__moon" /><p className="story-scene__label">FROM ONE HELLO TO OUR YES</p><strong>One hello.<br />A whole story.</strong><div className="story-scene__chapters"><span>07 OCT 2025</span><span>21 JUL 2026</span><span>02 SEP 2026</span></div><span className="story-scene__cta">Follow our timeline&nbsp; ↗</span></div>;
     case "birthday":
       return <div className="idea-scene idea-scene--birthday"><div className="birthday-preview__confetti" aria-hidden="true">✦　·　✧　　✦　·　✧　　✦　·　✧</div><span className="birthday-preview__brand">PROJECT INFINITY <i>∞</i></span><span className="birthday-preview__crown">✦</span><span className="birthday-preview__eyebrow">TODAY IS YOURS · DECEMBER 4</span><strong className="birthday-preview__title">Happy birthday,<br /><em>my favourite person.</em></strong><p className="birthday-preview__wish">Today, the universe gets to celebrate you.</p><div className="birthday-preview__memory"><span>YOUR CHOSEN PHOTO<br />OR A SHORT MEMORY</span></div><p className="birthday-preview__signature">A new chapter begins with you <i>∞</i></p><div className="birthday-preview__progress"><i /></div><span className="birthday-preview__continue">Continue to our story ↗</span></div>;
     case "her-life":
-      return <div className="idea-scene idea-scene--scrapbook"><div className="scrapbook__paper"><span className="scrapbook__tag">CHAPTER ONE · BEFORE US</span><div className="scrapbook__photo"><span>PHOTO<br />GOES HERE</span></div><div className="scrapbook__sticker">✦</div><strong>The things that make you, you.</strong><p>A favorite place · a small win · a story she loves</p><div className="scrapbook__tabs"><i>01</i><i>02</i><i>03</i><i>04</i></div></div></div>;
+      return <div className="idea-scene idea-scene--scrapbook"><div className="scrapbook__paper"><span className="scrapbook__tag">HER PHOTOS · SHARED PRIVATELY</span><div className="scrapbook__photo"><span>HER SHARED<br />PHOTO</span></div><div className="scrapbook__sticker">✦</div><strong>Her story, in her own light.</strong><p>Childhood · dance · her own moments</p><div className="scrapbook__tabs"><i>01</i><i>02</i><i>03</i><i>04</i></div></div></div>;
     case "my-life":
-      return <div className="idea-scene idea-scene--journal"><div className="journal__book"><span>NOTE NO. 01</span><strong>What I want<br />you to know</strong><p>“Before our paths crossed, there were little moments that taught me how to care, how to listen, and how to keep becoming.”</p><div className="journal__signature">— from me, with love</div><i>▶ &nbsp; Hear this page</i></div></div>;
+      return <div className="idea-scene idea-scene--journal"><div className="journal__book"><span>NOTE NO. 01</span><strong>What I hope<br />you always know</strong><p>“Your questions deserved honest answers. I’ll always be grateful for the call that became our beginning.”</p><div className="journal__signature">— from me, with love</div><i>♡ &nbsp; Read my note</i></div></div>;
     case "our-story":
-      return <div className="idea-scene idea-scene--timeline"><span className="timeline-scene__title">THE STORY SO FAR</span><div className="timeline-scene__rail"><article><i>11 AUG</i><b>First hello</b><span>His memory: “I was nervous…”</span></article><article><i>02 SEP</i><b>First meeting</b><span>One day, two perspectives</span></article><article><i>TO BE ADDED</i><b>A favorite day</b><span>Add your moment here</span></article></div><div className="timeline-scene__photo">A MEMORY FRAME</div></div>;
+      return <div className="idea-scene idea-scene--timeline"><span className="timeline-scene__title">THE STORY SO FAR</span><div className="timeline-scene__rail"><article><i>07 OCT 2025</i><b>The day we met</b><span>At our dance master’s birthday</span></article><article><i>21 JUL 2026</i><b>First conversation</b><span>A simple “Hi” opened the door</span></article><article><i>02 SEP 2026</i><b>The call when she said yes</b><span>Her questions, his careful answers</span></article></div><div className="timeline-scene__photo">A REAL MEMORY FRAME</div></div>;
     case "conversations":
-      return <div className="idea-scene idea-scene--chat"><div className="chat-scene__top"><i>‹</i><span><b>OUR ARCHIVE</b><small>Choose a day to revisit</small></span><i>⌕</i></div><div className="chat-scene__date">A DAY YOU PICKED · 2026</div><div className="chat-scene__bubble chat-scene__bubble--her">A little moment from the real archive <small>11:34 pm</small></div><div className="chat-scene__bubble chat-scene__bubble--you">Original words, emoji and photos stay together <small>11:36 pm</small></div><div className="chat-scene__tools"><span>⌕ Search</span><span>♡ Favorites</span><span>↥ New export</span></div></div>;
+      return <div className="idea-scene idea-scene--chat"><div className="chat-scene__top"><i>‹</i><span><b>OUR ARCHIVE</b><small>Choose a day to revisit</small></span><i>⌕</i></div><div className="chat-scene__date">21 JULY 2026 · FIRST CHAT</div><div className="chat-scene__bubble chat-scene__bubble--you">Hi <small>10:59 pm</small></div><div className="chat-scene__bubble chat-scene__bubble--her">Hi <small>11:22 pm</small></div><div className="chat-scene__tools"><span>⌕ Search</span><span>♡ Favorites</span><span>↥ New export</span></div></div>;
     case "letters":
       return <div className="idea-scene idea-scene--letters"><span className="letter-scene__title">CHOOSE A LITTLE NOTE</span><div className="letter-scene__envelopes"><article><i>01</i><b>Open when<br />you miss me</b><span>SEALED WITH LOVE</span></article><article><i>02</i><b>Open on<br />your birthday</b><span>DECEMBER 4</span></article><article><i>03</i><b>Open when<br />you need a smile</b><span>JUST BECAUSE</span></article></div></div>;
     case "future":
-      return <div className="idea-scene idea-scene--future"><span className="future-scene__heading">SOMEDAY, IF WE BOTH WANT</span><div className="future-scene__garden"><span className="garden-dot garden-dot--one">✦<small>Try a new recipe</small></span><span className="garden-dot garden-dot--two">✧<small>See the sea at sunrise</small></span><span className="garden-dot garden-dot--three">✦<small>December 4 · birthday note</small></span><span className="garden-path" /></div><span className="future-scene__foot">A wish can change. The memory stays.</span></div>;
+      return <div className="idea-scene idea-scene--future"><span className="future-scene__heading">SOMEDAY, IF WE BOTH WANT</span><div className="future-scene__garden"><span className="garden-dot garden-dot--one">✦<small>A little day out</small></span><span className="garden-dot garden-dot--two">✧<small>A tradition of our own</small></span><span className="garden-dot garden-dot--three">✦<small>Our someday list</small></span><span className="garden-path" /></div><span className="future-scene__foot">A wish can change. The memory stays.</span></div>;
     case "people":
-      return <div className="idea-scene idea-scene--people"><span className="people-scene__heading">PEOPLE WHO MAKE A LIFE</span><svg className="people-scene__lines" viewBox="0 0 400 300" aria-hidden="true"><path d="M200 150 95 70M200 150 310 60M200 150 90 245M200 150 316 238" /></svg><div className="people-node people-node--center"><b>YOU TWO</b><small>shared memories</small></div><div className="people-node people-node--one">Family</div><div className="people-node people-node--two">Friends</div><div className="people-node people-node--three">A favorite person</div><div className="people-node people-node--four">Your circle</div><span className="people-scene__privacy">VISIBLE ONLY AS YOU CHOOSE</span></div>;
+      return <div className="idea-scene idea-scene--people"><span className="people-scene__heading">TWO PEOPLE · ONE CONSTELLATION</span><svg className="people-scene__lines" viewBox="0 0 400 300" aria-hidden="true"><path d="M200 150 95 70M200 150 310 60" /></svg><div className="people-node people-node--center"><b>YOU TWO</b><small>since 02 Sep 2026</small></div><div className="people-node people-node--one">Bangaram</div><div className="people-node people-node--two">Me</div><span className="people-scene__privacy">ONLY ADD OTHERS BY MUTUAL CHOICE</span></div>;
   }
 }
 
@@ -129,10 +129,10 @@ export default function TabIdeasPreview() {
     <main className="ideas-page">
       <div className="ideas-page__glow" aria-hidden="true" />
       <div className="ideas-wrap">
-        <header className="ideas-heading">
+      <header className="ideas-heading">
           <p className="ideas-kicker">PROJECT INFINITY · CONCEPT ROOM</p>
-          <h1>Eight tabs. Eight different ways to remember.</h1>
-          <p>This is a deeper draft of what each chapter could feel like, what you can bring to it, and what she might experience. Sample copy only; your real pages and archive stay as they are.</p>
+          <h1>Nine chapters. One story to remember.</h1>
+          <p>A guide to the live tabs: what each page now contains, which moments are grounded in your story, and where the private archive stays separate.</p>
           <div className="ideas-progress"><span>{active.number}</span><i /><span>{concepts.length} concepts</span></div>
         </header>
 
@@ -167,7 +167,7 @@ export default function TabIdeasPreview() {
           <article><span>02 · MAKE IT A GIFT</span><p>Offer memories she can enjoy at her pace. No countdowns, pressure, or promises the two of you have not made together.</p></article>
           <article><span>03 · LET HER SHAPE IT</span><p>Leave room for her to add a memory, correct a detail, or ask for something to be hidden.</p></article>
         </section>
-        <footer className="ideas-footer"><span>Draft 02 · Made to personalize</span><p>Choose one tab and send a few details from its checklist. We can shape it together before using any private photos or messages.</p></footer>
+        <footer className="ideas-footer"><span>Live guide · Made for your story</span><p>Real dates stay true, personal memories stay gentle, and the shared photo archive is served only through your private session.</p></footer>
       </div>
     </main>
   );

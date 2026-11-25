@@ -1,5 +1,6 @@
 import { MemoryView } from "@/components/memory-view";
+import PrivatePage from "@/components/private-page";
 
 export default function PeoplePage() {
-  return <MemoryView view="people" />;
+  return <PrivatePage><MemoryView view="people" /></PrivatePage>;
 }

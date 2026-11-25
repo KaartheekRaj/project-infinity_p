@@ -1,7 +1,9 @@
-import { groupedMemories, memories, people, personRelationships } from "@/lib/mock-data";
+import { groupedMemories, memories, people } from "@/lib/mock-data";
 import { Memory } from "@/lib/types";
 import { SectionHero } from "./section-hero";
 import { TimelineSection } from "./timeline-section";
+import { LettersView } from "./letters-view";
+import { FutureView, MyLifeView } from "./personal-views";
 
 const views = {
   "her-life": {
@@ -44,100 +46,54 @@ const views = {
     title: "Letters",
     description: "Notes for ordinary days, important days, and all the days in between.",
     memories: memories.filter((memory) => memory.typeKey === "letter"),
-    sectionTitle: "Letters and open when",
+    sectionTitle: "Letters for every kind of day",
   },
 } satisfies Record<string, { eyebrow: string; title: string; description: string; memories: Memory[]; sectionTitle: string }>;
 
 type MemoryViewKey = keyof typeof views | "people";
 
-function relationshipLabel(personId: string, edge: (typeof personRelationships)[number]) {
-  const isSource = edge.fromPersonId === personId;
-  const inverse: Record<string, string> = {
-    parent_of: "child of",
-    child_of: "parent of",
-    grandparent_of: "grandchild of",
-    spouse_of: "spouse of",
-    sibling_of: "sibling of",
-    cousin_of: "cousin of",
-    friend_of: "friend of",
-    partner_of: "partner of",
-    pet_of: "owner of",
-    custom: "connected to",
-  };
-  const relation = isSource ? edge.relationType.replaceAll("_", " ") : inverse[edge.relationType] || "connected to";
-  return relation;
-}
-
 function PeopleView() {
-  const personById = new Map(people.map((person) => [person.id, person]));
   const sharedPeople = people.filter((person) => person.visibility === "shared");
 
   return (
-    <section className="mt-12" aria-labelledby="people-title">
-      <div className="mb-7">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-pink-200/55">The people around us</p>
-        <h2 id="people-title" className="mt-2 font-serif text-3xl text-white">People Universe</h2>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-white/55">The people connected to this story, and the relationships that bring them together.</p>
+    <section className="people-page" aria-labelledby="people-title">
+      <p className="personal-page-eyebrow">PEOPLE · THE CENTER OF THIS LITTLE UNIVERSE</p>
+      <h1 id="people-title">Two lives, one constellation.</h1>
+      <p className="people-page-intro">A small map of the two people at the heart of this story. More names belong here only when we both want them here.</p>
+      <div className="people-constellation">
+        <span className="people-constellation-line" aria-hidden="true" />
+        {sharedPeople.map((person, index) => (
+          <article className={`people-star people-star--${index === 0 ? "her" : "me"}`} key={person.id}>
+            <span className="people-star-orb" aria-hidden="true">{index === 0 ? "♡" : "✦"}</span>
+            <p>{index === 0 ? "MY FAVORITE UNIVERSE" : "THE ONE WHO LOVES HER"}</p>
+            <h2>{person.preferredName || person.fullName}</h2>
+          </article>
+        ))}
+        <div className="people-constellation-center"><span>∞</span><small>OUR STORY<br />BEGAN · 02 SEP 2026</small></div>
       </div>
-
-      {sharedPeople.length ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {sharedPeople.map((person) => {
-            const connections = personRelationships
-              .filter((edge) => edge.fromPersonId === person.id || edge.toPersonId === person.id)
-              .map((edge) => {
-                const otherId = edge.fromPersonId === person.id ? edge.toPersonId : edge.fromPersonId;
-                const other = personById.get(otherId);
-                if (!other || other.visibility !== "shared") return null;
-                return {
-                  id: edge.id,
-                  name: other.preferredName || other.fullName,
-                  relation: relationshipLabel(person.id, edge),
-                };
-              })
-              .filter((connection): connection is { id: string; name: string; relation: string } => connection !== null);
-
-            return (
-              <article key={person.id} className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
-                <p className="text-[10px] uppercase tracking-[0.24em] text-pink-100/50">{person.relationType || person.personKind || "Person"}</p>
-                <h3 className="mt-2 font-serif text-2xl text-white">{person.preferredName || person.fullName}</h3>
-                {person.bio ? <p className="mt-3 text-sm leading-6 text-white/60">{person.bio}</p> : null}
-                {connections.length ? (
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {connections.map((connection) => (
-                      <li key={connection.id} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/60">
-                        {connection.relation} · {connection.name}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="rounded-3xl border border-dashed border-white/15 p-6 text-white/55">No shared people have been added yet.</p>
-      )}
+      <p className="people-page-note">People are more than names on a page. This space stays small, kind, and shared by choice.</p>
     </section>
   );
 }
 
 export function MemoryView({ view }: { view: MemoryViewKey }) {
+  if (view === "my-life") return <MyLifeView />;
+  if (view === "future") return <FutureView />;
+
   if (view === "people") {
     return (
-      <main className="min-h-screen bg-[#05030b] px-6 py-16 text-[#f8eef6]">
-        <div className="mx-auto max-w-5xl">
-          <SectionHero eyebrow="Connected lives" title="People" description="A gentle map of the people who are part of your memories." />
-          <PeopleView />
-        </div>
-      </main>
+      <PeopleView />
     );
+  }
+
+  if (view === "letters") {
+    return <LettersView birthdayLetter={views.letters.memories[0]} />;
   }
 
   const content = views[view];
 
   return (
-    <main className="min-h-screen bg-[#05030b] px-6 py-16 text-[#f8eef6]">
+    <main className="memory-page min-h-screen bg-[#05030b] px-6 py-16 text-[#f8eef6]">
       <div className="mx-auto max-w-5xl">
         <SectionHero eyebrow={content.eyebrow} title={content.title} description={content.description} />
         <TimelineSection title={content.sectionTitle} memories={content.memories} />

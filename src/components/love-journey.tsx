@@ -53,8 +53,8 @@ export default function LoveJourney({ onComplete }: LoveJourneyProps) {
   useEffect(() => {
     if (popped.length !== 4) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const exitTimer = window.setTimeout(() => setIsExiting(true), reducedMotion ? 0 : 100);
-    const completeTimer = window.setTimeout(onComplete, reducedMotion ? 100 : 900);
+    const exitTimer = window.setTimeout(() => setIsExiting(true), reducedMotion ? 0 : 3_600);
+    const completeTimer = window.setTimeout(onComplete, reducedMotion ? 100 : 4_500);
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(completeTimer);

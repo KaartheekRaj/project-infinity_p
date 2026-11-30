@@ -8,8 +8,20 @@ import styles from "./her-life-gallery.module.css";
 type HerLifeVideo = { path: string; date: string; title: string };
 
 const photosPerPage = 4;
-const photoLayouts = ["her-photo--childhood", "her-photo--stage", "her-photo--dance", "her-photo--portrait"];
-const pageCount = Math.ceil(herLifePhotos.length / photosPerPage);
+const pageCount = 12;
+const galleryFrames = Array.from({ length: pageCount * photosPerPage }, (_, index) => {
+  const photo = herLifePhotos[index];
+  return photo
+    ? { ...photo, isPlaceholder: false }
+    : {
+        slot: index + 1,
+        path: "",
+        date: "PHOTO SLOT",
+        label: "Your photo goes here",
+        alt: "",
+        isPlaceholder: true,
+      };
+});
 
 function mediaUrl(path: string) {
   return "/api/private/chats/media?path=" + encodeURIComponent(path);
@@ -18,9 +30,9 @@ function mediaUrl(path: string) {
 export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
   const [page, setPage] = useState(0);
   const [activeTab, setActiveTab] = useState<"photos" | "videos">("photos");
-  const visiblePhotos = herLifePhotos.slice(page * photosPerPage, (page + 1) * photosPerPage);
+  const visiblePhotos = galleryFrames.slice(page * photosPerPage, (page + 1) * photosPerPage);
   const firstSlot = page * photosPerPage + 1;
-  const lastSlot = Math.min(firstSlot + photosPerPage - 1, herLifePhotos.length);
+  const lastSlot = firstSlot + photosPerPage - 1;
 
   return (
     <main className="her-life-page">
@@ -34,7 +46,7 @@ export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
 
       <div className={styles.tabs} role="tablist" aria-label="Her Life collection">
         <button type="button" role="tab" aria-selected={activeTab === "photos"} className={activeTab === "photos" ? styles.activeTab : ""} onClick={() => setActiveTab("photos")}>
-          Photos <span>{herLifePhotos.length}</span>
+          Photos <span>{galleryFrames.length}</span>
         </button>
         <button type="button" role="tab" aria-selected={activeTab === "videos"} className={activeTab === "videos" ? styles.activeTab : ""} onClick={() => setActiveTab("videos")}>
           Videos she shared <span>{videos.length}</span>
@@ -43,20 +55,27 @@ export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
 
       {activeTab === "photos" ? (
         <>
-          <section className="her-life-gallery" aria-label={`Her Life photo frames ${firstSlot} to ${lastSlot}`}>
+          <section className={styles.gallery} aria-label={`Her Life photo frames ${firstSlot} to ${lastSlot}`}>
             {visiblePhotos.map((photo, index) => (
-              <figure className={`her-photo ${photoLayouts[index]}`} key={photo.slot}>
-                <div className="her-photo-image">
-                  <Image
-                    src={mediaUrl(photo.path)}
-                    alt={photo.alt}
-                    fill
-                    sizes={index === 0 ? "(max-width: 760px) 90vw, 42vw" : "(max-width: 760px) 75vw, 25vw"}
-                    style={{ objectPosition: "center 12%" }}
-                    unoptimized
-                  />
+              <figure className={`${styles.frame} ${index === 0 ? styles.landscapeFrame : styles.portraitFrame}`} key={photo.slot}>
+                <div className={`${styles.imageFrame} ${index === 0 ? styles.landscapeImage : styles.portraitImage}`}>
+                  {photo.isPlaceholder ? (
+                    <div className={styles.photoPlaceholder}>
+                      <span aria-hidden="true">✧</span>
+                      <strong>FRAME {String(photo.slot).padStart(2, "0")}</strong>
+                      <small>Add her photo here</small>
+                    </div>
+                  ) : (
+                    <Image
+                      src={mediaUrl(photo.path)}
+                      alt={photo.alt}
+                      fill
+                      sizes={index === 0 ? "(max-width: 760px) 92vw, 1160px" : "(max-width: 760px) 44vw, 380px"}
+                      unoptimized
+                    />
+                  )}
                 </div>
-                <figcaption>
+                <figcaption className={styles.frameCaption}>
                   <span>{photo.label}</span>
                   <time>{photo.date}</time>
                 </figcaption>

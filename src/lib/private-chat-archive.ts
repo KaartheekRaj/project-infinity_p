@@ -496,7 +496,16 @@ export async function readPrivateChatMedia(relativePath: string) {
 
   try {
     if (isBlobStorageEnabled()) {
-      const blob = await get(`${blobPrefix}${safePath}`, { access: "private", useCache: false });
+      const readWriteToken = process.env.BLOB_READ_WRITE_TOKEN;
+      const oidcToken = process.env.VERCEL_OIDC_TOKEN;
+      const storeId = process.env.BLOB_STORE_ID ?? process.env.OIDC_STORE_ID;
+      const blob = await get(`${blobPrefix}${safePath}`, {
+        access: "private",
+        useCache: false,
+        ...(readWriteToken ? { token: readWriteToken } : {}),
+        ...(!readWriteToken && oidcToken ? { oidcToken } : {}),
+        ...(!readWriteToken && storeId ? { storeId } : {}),
+      });
       if (!blob || blob.statusCode !== 200 || blob.blob.size > maxSize) return null;
       return { bytes: new Uint8Array(await new Response(blob.stream).arrayBuffer()), contentType };
     }
@@ -515,7 +524,11 @@ export async function readPrivateChatMedia(relativePath: string) {
     const details = await stat(resolvedPath);
     if (!details.isFile() || details.size > maxSize) return null;
     return { bytes: new Uint8Array(await readFile(resolvedPath)), contentType };
-  } catch {
+  } catch (error) {
+    console.error("[private-chat-media] Failed to read archive media", {
+      path: safePath,
+      error: error instanceof Error ? error.message : String(error),
+    });
     return null;
   }
 }

@@ -29,8 +29,10 @@ async function collectFiles(directory) {
   return nested.flat();
 }
 
-const hasOidcCredentials = process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID;
-if (!process.env.BLOB_READ_WRITE_TOKEN && !hasOidcCredentials) {
+const readWriteToken = process.env.BLOB_READ_WRITE_TOKEN;
+const blobStoreId = readWriteToken ? undefined : process.env.BLOB_STORE_ID ?? process.env.OIDC_STORE_ID;
+const hasOidcCredentials = process.env.VERCEL_OIDC_TOKEN && blobStoreId;
+if (!readWriteToken && !hasOidcCredentials) {
   throw new Error("Blob credentials are missing. Link this project, connect its Blob store, and pull the project environment into .env.local.");
 }
 
@@ -38,6 +40,7 @@ const files = await collectFiles(root);
 if (!files.length) throw new Error(`No Instagram JSON exports, photos, or videos were found under ${root}.`);
 
 let uploadedBytes = 0;
+let uploadedFiles = 0;
 let nextIndex = 0;
 const workerCount = Math.min(4, files.length);
 await Promise.all(Array.from({ length: workerCount }, async () => {
@@ -50,11 +53,17 @@ await Promise.all(Array.from({ length: workerCount }, async () => {
     const body = await readFile(file);
     await put(`${prefix}${relative}`, body, {
       access: "private",
+      token: readWriteToken,
+      storeId: blobStoreId,
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: contentTypes[extension] ?? "application/octet-stream",
     });
     uploadedBytes += details.size;
+    uploadedFiles += 1;
+    if (uploadedFiles % 10 === 0 || uploadedFiles === files.length) {
+      process.stdout.write(`Uploaded ${uploadedFiles}/${files.length} private archive files.\n`);
+    }
   }
 }));
 

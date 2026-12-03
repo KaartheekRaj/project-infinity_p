@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BIRTHDAY_OPENING_DURATION_MS } from "@/lib/birthday-settings";
+import { BIRTHDAY_SCENE_DURATION_MS } from "@/lib/birthday-settings";
 
 type BirthdayMemory = {
   id: string;
@@ -22,66 +22,80 @@ export default function BirthdayOpening() {
   const router = useRouter();
   const [memories, setMemories] = useState<BirthdayMemory[]>([]);
   const [elapsed, setElapsed] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
 
   useEffect(() => {
     let active = true;
-    const startedAt = Date.now();
-    const timer = window.setInterval(() => {
-      const next = Math.min(Date.now() - startedAt, BIRTHDAY_OPENING_DURATION_MS);
-      setElapsed(next);
-      if (next >= BIRTHDAY_OPENING_DURATION_MS) {
-        window.clearInterval(timer);
-        router.replace("/story");
-      }
-    }, 80);
+    let timer: number | undefined;
 
-    void fetch("/api/cinematic/scenes", { cache: "no-store" })
-      .then(async (response) => {
+    async function beginSequence() {
+      let nextMemories: BirthdayMemory[] = [];
+      try {
+        const response = await fetch("/api/cinematic/scenes", { cache: "no-store" });
         if (response.status === 401) {
           router.replace("/");
-          return null;
+          return;
         }
-        if (!response.ok) return null;
-        return response.json() as Promise<unknown>;
-      })
-      .then((data) => {
-        if (!active || !data || typeof data !== "object") return;
-        const value = data as { photos?: unknown; messages?: unknown };
-        const photos = Array.isArray(value.photos) ? value.photos : [];
-        const messages = Array.isArray(value.messages) ? value.messages : [];
-        const photoMemories = photos.flatMap((photo, index): BirthdayMemory[] => {
-          if (!photo || typeof photo !== "object") return [];
-          const item = photo as { id?: unknown; image?: unknown; caption?: unknown };
-          if (typeof item.image !== "string") return [];
-          return [{
-            id: typeof item.id === "string" ? item.id : `photo-${index}`,
-            image: item.image,
-            caption: typeof item.caption === "string" ? item.caption : "A little piece of us",
-          }];
-        });
-        const messageMemories = messages.flatMap((message, index): BirthdayMemory[] => {
-          if (!message || typeof message !== "object") return [];
-          const item = message as { id?: unknown; text?: unknown };
-          if (typeof item.text !== "string") return [];
-          return [{
-            id: typeof item.id === "string" ? item.id : `message-${index}`,
-            text: item.text,
-          }];
-        });
-        setMemories([...photoMemories, ...messageMemories]);
-      })
-      .catch(() => undefined);
+        if (response.ok) {
+          const data = await response.json() as unknown;
+          if (data && typeof data === "object") {
+            const value = data as { photos?: unknown; messages?: unknown };
+            const photos = Array.isArray(value.photos) ? value.photos : [];
+            const messages = Array.isArray(value.messages) ? value.messages : [];
+            const photoMemories = photos.flatMap((photo, index): BirthdayMemory[] => {
+              if (!photo || typeof photo !== "object") return [];
+              const item = photo as { id?: unknown; image?: unknown; caption?: unknown };
+              if (typeof item.image !== "string") return [];
+              return [{
+                id: typeof item.id === "string" ? item.id : `photo-${index}`,
+                image: item.image,
+                caption: typeof item.caption === "string" ? item.caption : "A little piece of us",
+              }];
+            });
+            const messageMemories = messages.flatMap((message, index): BirthdayMemory[] => {
+              if (!message || typeof message !== "object") return [];
+              const item = message as { id?: unknown; text?: unknown };
+              if (typeof item.text !== "string") return [];
+              return [{
+                id: typeof item.id === "string" ? item.id : `message-${index}`,
+                text: item.text,
+              }];
+            });
+            nextMemories = [...photoMemories, ...messageMemories];
+          }
+        }
+      } catch {
+        nextMemories = [];
+      }
+
+      if (!active) return;
+      setMemories(nextMemories);
+      const sceneCount = Math.max(nextMemories.length, wishes.length);
+      const sequenceDuration = sceneCount * BIRTHDAY_SCENE_DURATION_MS;
+      setDurationMs(sequenceDuration);
+      const startedAt = Date.now();
+      timer = window.setInterval(() => {
+        const nextElapsed = Math.min(Date.now() - startedAt, sequenceDuration);
+        setElapsed(nextElapsed);
+        if (nextElapsed >= sequenceDuration) {
+          if (timer !== undefined) window.clearInterval(timer);
+          router.replace("/story");
+        }
+      }, 80);
+    }
+
+    void beginSequence();
 
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (timer !== undefined) window.clearInterval(timer);
     };
   }, [router]);
 
-  const progress = Math.min(elapsed / BIRTHDAY_OPENING_DURATION_MS, 1);
-  const wishIndex = Math.min(Math.floor(elapsed / 4_000), wishes.length - 1);
+  const progress = durationMs ? Math.min(elapsed / durationMs, 1) : 0;
+  const wishIndex = Math.floor(elapsed / BIRTHDAY_SCENE_DURATION_MS) % wishes.length;
   const memoryIndex = memories.length
-    ? Math.min(Math.floor((elapsed / BIRTHDAY_OPENING_DURATION_MS) * memories.length), memories.length - 1)
+    ? Math.min(Math.floor(elapsed / BIRTHDAY_SCENE_DURATION_MS), memories.length - 1)
     : -1;
   const currentMemory = memoryIndex >= 0 ? memories[memoryIndex] : null;
 
@@ -93,7 +107,7 @@ export default function BirthdayOpening() {
         {Array.from({ length: 24 }, (_, index) => <i key={index} />)}
       </div>
       <div className="birthday-film__content">
-        <p className="birthday-film__brand">PROJECT INFINITY <span>∞</span></p>
+        <p className="birthday-film__brand">INFINITY <span>∞</span></p>
         <div className="birthday-film__crown" aria-hidden="true">✦</div>
         <p className="birthday-film__eyebrow">TODAY IS YOURS</p>
         <h1>Happy birthday,<br /><em>my favourite person.</em></h1>

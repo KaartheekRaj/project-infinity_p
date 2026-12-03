@@ -237,6 +237,134 @@
   letter-spacing: 0.12em;
 }
 
+.nameBirthday {
+  position: relative;
+  display: grid;
+  max-width: 1160px;
+  grid-template-columns: minmax(190px, 0.7fr) minmax(0, 1.6fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: center;
+  margin: clamp(3rem, 8vw, 6rem) auto 0;
+  padding: clamp(1.4rem, 5vw, 4rem);
+  overflow: hidden;
+  border: 1px solid #e5b9e260;
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 12% 10%, #b659a32d, transparent 36%),
+    radial-gradient(ellipse at 90% 90%, #7850a72b, transparent 38%),
+    linear-gradient(135deg, #211525, #17101f 65%, #25142d);
+  box-shadow: 0 24px 80px #09050c88;
+  color: #f7eaf5;
+}
+
+.nameBirthdayDate {
+  display: grid;
+  min-height: 290px;
+  align-content: center;
+  justify-items: center;
+  padding: 1.5rem;
+  border: 1px solid #e9c8e533;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #ffffff0b, #d887c51a);
+  text-align: center;
+}
+
+.nameBirthdayDay {
+  color: #f2c5e7;
+  font: 400 clamp(6rem, 13vw, 9rem)/0.8 Georgia, serif;
+  letter-spacing: -0.09em;
+}
+
+.nameBirthdayMonth {
+  margin-top: 1rem;
+  color: #e4acd9;
+  font: 700 0.68rem Arial, sans-serif;
+  letter-spacing: 0.3em;
+}
+
+.nameBirthdayYear {
+  margin-top: 0.45rem;
+  color: #c8aecb;
+  font: 500 0.8rem Arial, sans-serif;
+  letter-spacing: 0.24em;
+}
+
+.nameBirthdayOrnament {
+  margin-top: 1.2rem;
+  color: #eaa9d6;
+  font: 2rem Georgia, serif;
+}
+
+.nameBirthdayCopy {
+  min-width: 0;
+}
+
+.nameBirthdayEyebrow,
+.nameMeaning > span {
+  color: #e9bd80;
+  font: 700 0.62rem Arial, sans-serif;
+  letter-spacing: 0.2em;
+}
+
+.nameBirthdayCopy h2 {
+  margin: 0.85rem 0 1.5rem;
+  color: #fff4fc;
+  font: 400 clamp(2.1rem, 4.5vw, 3.6rem)/1.02 Georgia, serif;
+  letter-spacing: -0.045em;
+}
+
+.nameBirthdayCopy h2 em {
+  color: #e7a8d6;
+  font-weight: 400;
+}
+
+.nameMeaning {
+  padding: 1rem 1.2rem;
+  border-left: 2px solid #d77bb9;
+  background: #ffffff08;
+}
+
+.nameMeaning h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0.4rem 0;
+  color: #fff4fc;
+  font: 500 clamp(1.35rem, 3vw, 1.8rem)/1.2 Georgia, serif;
+}
+
+.nameMeaning h3 i {
+  color: #e3afd8;
+  font-size: 0.9em;
+  font-style: normal;
+}
+
+.nameMeaning p,
+.nameBirthdayLetter {
+  color: #d7c6d8;
+  font: 400 1rem/1.8 Georgia, serif;
+}
+
+.nameMeaning p {
+  margin: 0;
+}
+
+.nameBirthdayLetter {
+  margin: 1.25rem 0 0;
+}
+
+.nameBirthdaySignoff {
+  margin: 1.1rem 0 0;
+  color: #e9b7da;
+  font: italic 1.05rem Georgia, serif;
+}
+
+.nameBirthdaySignoff span {
+  padding-left: 0.25rem;
+  color: #eb91cb;
+}
+
 @media (max-width: 760px) {
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -249,6 +377,16 @@
 
   .portraitFrame {
     grid-column: span 1;
+  }
+
+  .nameBirthday {
+    grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1.3fr);
+    gap: 1.2rem;
+    padding: 1.2rem;
+  }
+
+  .nameBirthdayDate {
+    min-height: 250px;
   }
 }
 
@@ -274,5 +412,34 @@
   .count {
     font-size: 0.48rem;
     letter-spacing: 0.08em;
+  }
+
+  .nameBirthday {
+    grid-template-columns: 1fr;
+    gap: 1.3rem;
+    border-radius: 22px;
+  }
+
+  .nameBirthdayDate {
+    min-height: auto;
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.65rem;
+    padding: 1rem;
+  }
+
+  .nameBirthdayDay {
+    font-size: 4.6rem;
+  }
+
+  .nameBirthdayMonth,
+  .nameBirthdayYear,
+  .nameBirthdayOrnament {
+    margin: 0;
+  }
+
+  .nameBirthdayOrnament {
+    display: none;
   }
 }

@@ -49,7 +49,7 @@ export default async function StoryPage() {
       <div className="story-film-glow story-film-glow--two" aria-hidden="true" />
 
       <section className="story-film-hero" aria-labelledby="story-film-title">
-        <p className="story-film-kicker"><span>PROJECT INFINITY</span><i aria-hidden="true">∞</i></p>
+        <p className="story-film-kicker"><span>INFINITY</span><i aria-hidden="true">∞</i></p>
         <p className="story-film-overline">A little timeline, made of real moments</p>
         <h1 id="story-film-title">From one <em>hello</em><br />to my favorite story.</h1>
         <p className="story-film-intro">Some beginnings are quiet. This one became my whole universe.</p>

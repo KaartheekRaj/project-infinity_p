@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import InfinityLogo from "@/components/infinity-logo";
 
 type UnlockNavbarProps = {
   isUnlocked: boolean;
@@ -45,8 +46,8 @@ export default function UnlockNavbar({ isUnlocked, onLock }: UnlockNavbarProps) 
   return (
     <header className="unlock-nav-shell">
       <nav className="unlock-nav">
-        <Link href="/" className="brand-link">
-          ∞ Project Infinity
+        <Link href="/" className="brand-link" aria-label="PK Infinity home">
+          <InfinityLogo />
         </Link>
 
         {isUnlocked ? (

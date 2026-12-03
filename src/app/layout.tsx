@@ -5,7 +5,7 @@ import SiteShell from "@/components/site-shell";
 import { hasPrivateSession } from "@/lib/private-session";
 
 export const metadata: Metadata = {
-  title: "Project Infinity",
+  title: "Infinity",
   description: "A cinematic memory platform for Bangaram",
 };
 

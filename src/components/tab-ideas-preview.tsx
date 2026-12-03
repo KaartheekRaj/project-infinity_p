@@ -101,9 +101,9 @@ type Concept = (typeof concepts)[number];
 function Scene({ concept }: { concept: Concept }) {
   switch (concept.scene) {
     case "story":
-      return <div className="idea-scene idea-scene--story"><div className="story-scene__stars" /><span className="story-scene__brand">PROJECT INFINITY <i>∞</i></span><span className="story-scene__moon" /><p className="story-scene__label">FROM ONE HELLO TO OUR YES</p><strong>One hello.<br />A whole story.</strong><div className="story-scene__chapters"><span>07 OCT 2025</span><span>21 JUL 2026</span><span>02 SEP 2026</span></div><span className="story-scene__cta">Follow our timeline&nbsp; ↗</span></div>;
+      return <div className="idea-scene idea-scene--story"><div className="story-scene__stars" /><span className="story-scene__brand">INFINITY <i>∞</i></span><span className="story-scene__moon" /><p className="story-scene__label">FROM ONE HELLO TO OUR YES</p><strong>One hello.<br />A whole story.</strong><div className="story-scene__chapters"><span>07 OCT 2025</span><span>21 JUL 2026</span><span>02 SEP 2026</span></div><span className="story-scene__cta">Follow our timeline&nbsp; ↗</span></div>;
     case "birthday":
-      return <div className="idea-scene idea-scene--birthday"><div className="birthday-preview__confetti" aria-hidden="true">✦　·　✧　　✦　·　✧　　✦　·　✧</div><span className="birthday-preview__brand">PROJECT INFINITY <i>∞</i></span><span className="birthday-preview__crown">✦</span><span className="birthday-preview__eyebrow">TODAY IS YOURS · DECEMBER 4</span><strong className="birthday-preview__title">Happy birthday,<br /><em>my favourite person.</em></strong><p className="birthday-preview__wish">Today, the universe gets to celebrate you.</p><div className="birthday-preview__memory"><span>YOUR CHOSEN PHOTO<br />OR A SHORT MEMORY</span></div><p className="birthday-preview__signature">A new chapter begins with you <i>∞</i></p><div className="birthday-preview__progress"><i /></div><span className="birthday-preview__continue">Continue to our story ↗</span></div>;
+      return <div className="idea-scene idea-scene--birthday"><div className="birthday-preview__confetti" aria-hidden="true">✦　·　✧　　✦　·　✧　　✦　·　✧</div><span className="birthday-preview__brand">INFINITY <i>∞</i></span><span className="birthday-preview__crown">✦</span><span className="birthday-preview__eyebrow">TODAY IS YOURS · DECEMBER 4</span><strong className="birthday-preview__title">Happy birthday,<br /><em>my favourite person.</em></strong><p className="birthday-preview__wish">Today, the universe gets to celebrate you.</p><div className="birthday-preview__memory"><span>YOUR CHOSEN PHOTO<br />OR A SHORT MEMORY</span></div><p className="birthday-preview__signature">A new chapter begins with you <i>∞</i></p><div className="birthday-preview__progress"><i /></div><span className="birthday-preview__continue">Continue to our story ↗</span></div>;
     case "her-life":
       return <div className="idea-scene idea-scene--scrapbook"><div className="scrapbook__paper"><span className="scrapbook__tag">HER PHOTOS · SHARED PRIVATELY</span><div className="scrapbook__photo"><span>HER SHARED<br />PHOTO</span></div><div className="scrapbook__sticker">✦</div><strong>Her story, in her own light.</strong><p>Childhood · dance · her own moments</p><div className="scrapbook__tabs"><i>01</i><i>02</i><i>03</i><i>04</i></div></div></div>;
     case "my-life":
@@ -130,7 +130,7 @@ export default function TabIdeasPreview() {
       <div className="ideas-page__glow" aria-hidden="true" />
       <div className="ideas-wrap">
       <header className="ideas-heading">
-          <p className="ideas-kicker">PROJECT INFINITY · CONCEPT ROOM</p>
+          <p className="ideas-kicker">INFINITY · CONCEPT ROOM</p>
           <h1>Nine chapters. One story to remember.</h1>
           <p>A guide to the live tabs: what each page now contains, which moments are grounded in your story, and where the private archive stays separate.</p>
           <div className="ideas-progress"><span>{active.number}</span><i /><span>{concepts.length} concepts</span></div>

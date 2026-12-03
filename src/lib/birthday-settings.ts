@@ -6,7 +6,7 @@
 export const BIRTHDAY_MONTH: number | null = 12;
 export const BIRTHDAY_DAY: number | null = 4;
 export const BIRTHDAY_TIME_ZONE = "Asia/Kolkata";
-export const BIRTHDAY_OPENING_DURATION_MS = 13_000;
+export const BIRTHDAY_SCENE_DURATION_MS = 5_500;
 
 export function isConfiguredBirthday(date = new Date()) {
   if (BIRTHDAY_MONTH === null || BIRTHDAY_DAY === null) return false;

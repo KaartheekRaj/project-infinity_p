@@ -166,7 +166,7 @@ export default function OpeningPage() {
         <div className="recap-film__glow recap-film__glow--one" aria-hidden="true" />
         <div className="recap-film__glow recap-film__glow--two" aria-hidden="true" />
         <section className="recap-film__error-card">
-          <p className="recap-film__brand">PROJECT INFINITY <span>∞</span></p>
+          <p className="recap-film__brand">INFINITY <span>∞</span></p>
           <p className="recap-film__eyebrow"><span /> A LITTLE PAUSE IN THE STARS</p>
           <h1 className="recap-film__error-title">Our memories are taking a moment.</h1>
           <p className="recap-film__error-copy">The recap could not reach its private photos and messages. Try once more in a moment.</p>
@@ -205,7 +205,7 @@ export default function OpeningPage() {
       <div className="recap-film__frame">
         <header className="recap-film__header">
           <div className="recap-film__topline">
-            <p className="recap-film__brand">PROJECT INFINITY <span>∞</span></p>
+            <p className="recap-film__brand">INFINITY <span>∞</span></p>
             <p className="recap-film__date-range">{recap?.dateRange ?? "A LITTLE RECAP"}</p>
           </div>
           <div className="recap-film__heading">

@@ -479,6 +479,39 @@ input {
   letter-spacing: -0.01em;
 }
 
+.infinity-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.infinity-logo__mark {
+  display: block;
+  width: 2.5rem;
+  height: 1.65rem;
+  overflow: visible;
+  flex: none;
+}
+
+.infinity-logo__mark text {
+  fill: #fff0fa;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.infinity-logo__word {
+  font: inherit;
+  letter-spacing: -0.025em;
+}
+
+.infinity-logo--compact .infinity-logo__mark {
+  width: 2rem;
+  height: 1.35rem;
+}
+
 .nav-links {
   display: flex;
   flex-wrap: wrap;

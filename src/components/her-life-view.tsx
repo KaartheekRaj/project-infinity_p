@@ -116,6 +116,28 @@ export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
         </section>
       )}
 
+      <section className={styles.nameBirthday} aria-labelledby="name-birthday-title">
+        <div className={styles.nameBirthdayDate} aria-label="December 4, 2007">
+          <span className={styles.nameBirthdayDay}>04</span>
+          <span className={styles.nameBirthdayMonth}>DECEMBER</span>
+          <span className={styles.nameBirthdayYear}>2007</span>
+          <span className={styles.nameBirthdayOrnament} aria-hidden="true">∞</span>
+        </div>
+        <div className={styles.nameBirthdayCopy}>
+          <p className={styles.nameBirthdayEyebrow}>THE DAY MY FAVOURITE PERSON ARRIVED</p>
+          <h2 id="name-birthday-title">A beautiful name,<br /><em>a day worth celebrating.</em></h2>
+          <div className={styles.nameMeaning}>
+            <span>HER NAME</span>
+            <h3>Poojitha <i lang="sa">पूजिता</i></h3>
+            <p>Often linked to the Sanskrit <i>pūjita</i>: honoured, revered, adored.</p>
+          </div>
+          <p className={styles.nameBirthdayLetter}>
+            On December 4, 2007, the world welcomed you. Years later, on July 21, 2026, our first hello found its way into my life. I’m grateful for both beginnings: the day you arrived, and the day our story started with a simple conversation. Your name carries the feeling of someone cherished; to me, its loveliest meaning is the kindness, honesty, and warmth that are unmistakably yours. Happy birthday, Poojitha. I hope you always feel as loved as you make me feel.
+          </p>
+          <p className={styles.nameBirthdaySignoff}>With all my heart <span aria-hidden="true">♡</span></p>
+        </div>
+      </section>
+
       <footer className="her-life-note">
         <p>Real photographs and little moving memories from her own album.</p>
       </footer>

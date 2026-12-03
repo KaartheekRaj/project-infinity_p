@@ -23,10 +23,10 @@ export default function BirthdayOpening() {
   const [memories, setMemories] = useState<BirthdayMemory[]>([]);
   const [elapsed, setElapsed] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     let active = true;
-    let timer: number | undefined;
 
     async function beginSequence() {
       let nextMemories: BirthdayMemory[] = [];
@@ -73,24 +73,26 @@ export default function BirthdayOpening() {
       const sceneCount = Math.max(nextMemories.length, wishes.length);
       const sequenceDuration = sceneCount * BIRTHDAY_SCENE_DURATION_MS;
       setDurationMs(sequenceDuration);
-      const startedAt = Date.now();
-      timer = window.setInterval(() => {
-        const nextElapsed = Math.min(Date.now() - startedAt, sequenceDuration);
-        setElapsed(nextElapsed);
-        if (nextElapsed >= sequenceDuration) {
-          if (timer !== undefined) window.clearInterval(timer);
-          router.replace("/story");
-        }
-      }, 80);
     }
 
     void beginSequence();
 
     return () => {
       active = false;
-      if (timer !== undefined) window.clearInterval(timer);
     };
   }, [router]);
+
+  const isComplete = durationMs > 0 && elapsed >= durationMs;
+
+  useEffect(() => {
+    if (!durationMs || isPaused || isComplete) return;
+
+    const timer = window.setInterval(() => {
+      setElapsed((current) => Math.min(current + 80, durationMs));
+    }, 80);
+
+    return () => window.clearInterval(timer);
+  }, [durationMs, isPaused, isComplete]);
 
   const progress = durationMs ? Math.min(elapsed / durationMs, 1) : 0;
   const wishIndex = Math.floor(elapsed / BIRTHDAY_SCENE_DURATION_MS) % wishes.length;
@@ -128,7 +130,15 @@ export default function BirthdayOpening() {
 
         <p className="birthday-film__signature">A new chapter begins with you <span>∞</span></p>
         <div className="birthday-film__progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
-        <button className="birthday-film__skip" onClick={() => router.replace("/story")}>Continue to our story <span aria-hidden="true">↗</span></button>
+        <div className="birthday-film__controls">
+          <button type="button" className="birthday-film__control" onClick={() => setIsPaused((paused) => !paused)} disabled={!durationMs || isComplete}>
+            {isPaused ? "Resume" : "Pause to read"}
+          </button>
+          <button type="button" className="birthday-film__control" onClick={() => { setElapsed(0); setIsPaused(false); }} disabled={!durationMs}>
+            Replay birthday
+          </button>
+          <button type="button" className="birthday-film__skip" onClick={() => router.replace("/story")}>Continue to our story <span aria-hidden="true">↗</span></button>
+        </div>
       </div>
     </main>
   );

@@ -25,15 +25,6 @@ type ChatResponse = {
   error?: string;
 };
 
-type ImportResult = {
-  files: number;
-  validMessages: number;
-  newMessages: number;
-  duplicateMessages: number;
-  totalMessages?: number;
-  latest?: string | null;
-};
-
 const pageSize = 80;
 const timezone = "Asia/Kolkata";
 const backgroundNames = [
@@ -124,14 +115,8 @@ export default function PrivateChatArchive() {
   const [loadNewest, setLoadNewest] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [importPreview, setImportPreview] = useState<ImportResult | null>(null);
-  const [importMessage, setImportMessage] = useState("");
-  const [importError, setImportError] = useState("");
-  const [importBusy, setImportBusy] = useState<"preview" | "import" | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const newestMessageRef = useRef<HTMLElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const loadingRef = useRef(false);
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
@@ -263,44 +248,6 @@ export default function PrivateChatArchive() {
     setSearchVersion((version) => version + 1);
   }
 
-  async function submitImport(action: "preview" | "import") {
-    if (!selectedFiles.length || importBusy) return;
-    setImportBusy(action);
-    setImportError("");
-    setImportMessage("");
-    try {
-      const formData = new FormData();
-      formData.set("action", action);
-      selectedFiles.forEach((file) => formData.append("files", file));
-      const response = await fetch("/api/private/chats/import", { method: "POST", body: formData });
-      const result = await response.json() as ImportResult & { error?: string };
-      if (!response.ok) throw new Error(result.error || "The export could not be processed.");
-      setImportPreview(result);
-      if (action === "import") {
-        setImportMessage(`Imported ${result.files} ${result.files === 1 ? "file" : "files"}. ${result.newMessages.toLocaleString()} new messages added; ${result.duplicateMessages.toLocaleString()} duplicates were already in the archive.`);
-        setSelectedFiles([]);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-        setSearchText("");
-        setAppliedQuery("");
-        setSelectedMonth("");
-        setDateFrom("");
-        setDateTo("");
-        setAppliedDateFrom("");
-        setAppliedDateTo("");
-        setDateFilterError("");
-        setLoadNewest(true);
-        setLoading(true);
-        setHasMore(false);
-        setError("");
-        setSearchVersion((version) => version + 1);
-      }
-    } catch (caught) {
-      setImportError(caught instanceof Error ? caught.message : "The export could not be processed.");
-    } finally {
-      setImportBusy(null);
-    }
-  }
-
   function jumpToNewest() {
     setSearchText("");
     setAppliedQuery("");
@@ -423,49 +370,6 @@ export default function PrivateChatArchive() {
               Showing {total.toLocaleString()} {total === 1 ? "message" : "messages"} from {appliedDateFrom || "the beginning"} to {appliedDateTo || "the latest date"}.
             </p>
           ) : null}
-
-          <section className="instachat-import" aria-labelledby="instachat-import-title">
-            <div className="instachat-import__copy">
-              <p className="instachat-section-kicker">Add this week’s chapter</p>
-              <h3 id="instachat-import-title">Import Instagram chats</h3>
-              <p>Choose one or more <code>message_*.json</code> files from your latest Instagram export. Your private files stay on this app’s server.</p>
-            </div>
-            <div className="instachat-import__controls">
-              <label className="instachat-file-picker">
-                <span>{selectedFiles.length ? `${selectedFiles.length} JSON ${selectedFiles.length === 1 ? "file" : "files"} selected` : "Choose JSON exports"}</span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  multiple
-                  onChange={(event) => {
-                    setSelectedFiles(Array.from(event.currentTarget.files ?? []));
-                    setImportPreview(null);
-                    setImportMessage("");
-                    setImportError("");
-                  }}
-                  aria-label="Choose Instagram message JSON exports"
-                />
-              </label>
-              <button type="button" className="instachat-import__button" disabled={!selectedFiles.length || importBusy !== null} onClick={() => void submitImport("preview")}>
-                {importBusy === "preview" ? "Checking…" : "Preview changes"}
-              </button>
-            </div>
-            {importPreview ? (
-              <div className="instachat-import__preview" role="status" aria-live="polite">
-                <span><b>{importPreview.newMessages.toLocaleString()}</b> new</span>
-                <span><b>{importPreview.duplicateMessages.toLocaleString()}</b> duplicates</span>
-                <span><b>{importPreview.validMessages.toLocaleString()}</b> messages checked</span>
-                {selectedFiles.length ? (
-                  <button type="button" className="instachat-import__confirm" disabled={importBusy !== null} onClick={() => void submitImport("import")}>
-                    {importBusy === "import" ? "Importing…" : "Import and refresh"}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-            {importMessage ? <p className="instachat-import__result" role="status">{importMessage}</p> : null}
-            {importError ? <p className="instachat-import__error" role="alert">{importError}</p> : null}
-          </section>
 
           <p className="instachat-note">
             {total.toLocaleString()} {total === 1 ? "message" : "messages"} {appliedQuery ? `matched “${appliedQuery}”.` : "in your export, shown from the beginning."} New JSON exports are merged automatically when placed in the same private export folder.

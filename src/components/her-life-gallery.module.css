@@ -4,6 +4,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin: 0 auto;
+  align-items: start;
 }
 
 .frame {
@@ -26,20 +27,13 @@
 .imageFrame {
   position: relative;
   width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #211626;
 }
 
-.landscapeImage {
-  aspect-ratio: 720 / 500;
-}
-
-.portraitImage {
-  aspect-ratio: 720 / 1300;
-}
-
 .imageFrame img {
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .photoPlaceholder {

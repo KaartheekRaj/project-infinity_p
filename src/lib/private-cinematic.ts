@@ -1,16 +1,5 @@
 import "server-only";
 
-import path from "node:path";
-
-const exportRoot = path.join(
-  process.cwd(),
-  "Insta_feed",
-  "json_format",
-  "your_instagram_activity",
-  "poojitha_1343277104115430",
-  "photos",
-);
-
 // Add, replace, or reorder photos here. The files remain in the ignored export folder.
 const photoAssets = [
   { id: "garden", file: "1613357166948625.jpg", caption: "A little piece of sunshine", layout: "hero" },
@@ -98,13 +87,23 @@ export function getRelationshipDays(now = new Date()) {
   return Math.max(0, Math.floor((today - firstConversation) / 86_400_000));
 }
 
+export function getPrivateRecapDateRange(now = new Date()) {
+  const currentDate = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  }).format(now).toUpperCase();
+  return `JUL 21 — ${currentDate}`;
+}
+
 export function getPrivateRecapTitle() {
   return `${getRelationshipDays()} days, a thousand little reasons`;
 }
 
-export function getPrivatePhotoPath(id: string) {
+export function getPrivatePhotoArchivePath(id: string) {
   const photo = photoAssets.find((asset) => asset.id === id);
   return photo && "file" in photo && typeof photo.file === "string"
-    ? path.join(exportRoot, photo.file)
+    ? `photos/${photo.file}`
     : null;
 }

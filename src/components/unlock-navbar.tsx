@@ -13,7 +13,6 @@ const navItems = [
   { label: "Story", href: "/story" },
   { label: "Her Life", href: "/her-life" },
   { label: "My Life", href: "/my-life" },
-  { label: "Our Story", href: "/our-story" },
   { label: "InstaChat", href: "/conversations" },
   { label: "Letters", href: "/letters" },
   { label: "Future", href: "/future" },

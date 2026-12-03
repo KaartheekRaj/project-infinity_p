@@ -58,7 +58,7 @@ export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
           <section className={styles.gallery} aria-label={`Her Life photo frames ${firstSlot} to ${lastSlot}`}>
             {visiblePhotos.map((photo, index) => (
               <figure className={`${styles.frame} ${index === 0 ? styles.landscapeFrame : styles.portraitFrame}`} key={photo.slot}>
-                <div className={`${styles.imageFrame} ${index === 0 ? styles.landscapeImage : styles.portraitImage}`}>
+                <div className={styles.imageFrame}>
                   {photo.isPlaceholder ? (
                     <div className={styles.photoPlaceholder}>
                       <span aria-hidden="true">✧</span>
@@ -72,6 +72,12 @@ export function HerLifeView({ videos }: { videos: readonly HerLifeVideo[] }) {
                       fill
                       sizes={index === 0 ? "(max-width: 760px) 92vw, 1160px" : "(max-width: 760px) 44vw, 380px"}
                       unoptimized
+                      onLoad={(event) => {
+                        const { naturalWidth, naturalHeight } = event.currentTarget;
+                        if (naturalWidth > 0 && naturalHeight > 0) {
+                          event.currentTarget.parentElement?.style.setProperty("aspect-ratio", `${naturalWidth} / ${naturalHeight}`);
+                        }
+                      }}
                     />
                   )}
                 </div>

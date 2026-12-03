@@ -95,7 +95,7 @@ export default async function StoryPage() {
           <p>And somehow, my favorite part is that</p>
           <h2>we’re still writing it.</h2>
           <div className="story-finale-links">
-            <Link href="/our-story">See our memory timeline <span aria-hidden="true">↗</span></Link>
+            <Link href="/conversations">Open our InstaChat memories <span aria-hidden="true">↗</span></Link>
             <Link href="/opening">Replay the opening <span aria-hidden="true">↗</span></Link>
           </div>
         </footer>

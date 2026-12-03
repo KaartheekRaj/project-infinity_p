@@ -4,7 +4,6 @@ const items = [
   ["Story", "/story"],
   ["Her Life", "/her-life"],
   ["My Life", "/my-life"],
-  ["Our Story", "/our-story"],
   ["Conversations", "/conversations"],
   ["Letters", "/letters"],
   ["Future", "/future"],

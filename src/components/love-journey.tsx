@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import styles from "./love-journey.module.css";
 
 type LoveJourneyProps = {
   onComplete: () => void;
@@ -14,6 +15,28 @@ const moments = [
 
 const steps = ["birthday", "gift", "letter", "roses", "moments", "balloons"] as const;
 type Step = (typeof steps)[number];
+
+const heartBurst = [
+  { x: "-44px", y: "-60px", delay: "0ms", size: "17px" },
+  { x: "-15px", y: "-78px", delay: "55ms", size: "13px" },
+  { x: "24px", y: "-66px", delay: "100ms", size: "19px" },
+  { x: "53px", y: "-40px", delay: "35ms", size: "14px" },
+  { x: "-58px", y: "-12px", delay: "120ms", size: "15px" },
+  { x: "60px", y: "8px", delay: "75ms", size: "18px" },
+  { x: "-38px", y: "34px", delay: "90ms", size: "12px" },
+  { x: "34px", y: "42px", delay: "25ms", size: "16px" },
+  { x: "-8px", y: "58px", delay: "140ms", size: "14px" },
+  { x: "8px", y: "-42px", delay: "65ms", size: "12px" },
+];
+
+function heartParticleStyle(particle: (typeof heartBurst)[number]) {
+  return {
+    "--heart-x": particle.x,
+    "--heart-y": particle.y,
+    "--heart-delay": particle.delay,
+    "--heart-size": particle.size,
+  } as CSSProperties;
+}
 
 export default function LoveJourney({ onComplete }: LoveJourneyProps) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -124,7 +147,34 @@ export default function LoveJourney({ onComplete }: LoveJourneyProps) {
 
         {step === "balloons" && <div className="journey-scene">
           <p className="journey-script">Make a little wish</p><h2>Pop all four<br />love notes</h2>
-          <div className="journey-balloons">{["U", "are", "My", "Bangaram"].map((word, index) => <button key={word} className={`journey-balloon balloon-${index + 1} ${popped.includes(index) ? "is-popped" : ""}`} onClick={() => pop(index)} aria-label={`Pop balloon ${index + 1}`}>{popped.includes(index) ? word : "♡"}</button>)}</div>
+          <div className={`journey-balloons ${styles.balloons}`}>
+            {["U", "are", "My", "Bangaram"].map((word, index) => (
+              <div className={styles.balloonWrap} key={word}>
+                <button
+                  className={`journey-balloon balloon-${index + 1} ${popped.includes(index) ? "is-popped" : ""}`}
+                  onClick={() => pop(index)}
+                  aria-label={`Pop balloon ${index + 1}`}
+                  disabled={popped.includes(index)}
+                >
+                  {popped.includes(index) ? word : "♡"}
+                </button>
+                {popped.includes(index) && (
+                  <span className={styles.heartBurst} aria-hidden="true">
+                    {heartBurst.map((particle, particleIndex) => (
+                      <i key={particleIndex} style={heartParticleStyle(particle)}>♥</i>
+                    ))}
+                  </span>
+                )}
+              </div>
+            ))}
+            {popped.length === 4 && (
+              <span className={styles.finalHearts} aria-hidden="true">
+                {heartBurst.map((particle, particleIndex) => (
+                  <i key={particleIndex} style={heartParticleStyle(particle)}>♥</i>
+                ))}
+              </span>
+            )}
+          </div>
           {popped.length === 4 ? <div className="journey-bangaram-reveal"><p>U are my</p><strong>Bangaram <span>♡</span></strong><small>Opening the password page…</small></div> : <p className="journey-copy">{popped.length} of 4 popped · tap each balloon</p>}
         </div>}
         <p className="journey-footer">MADE FOR YOU, WITH ALL MY HEART <span>∞</span></p>

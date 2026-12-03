@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import FutureProposal from "./future-proposal";
 
 const wishes = [
   { id: "little-day", symbol: "☼", title: "A little day out", line: "Pick a new place together, whenever the time feels right.", note: "No big plan needed—just a day that becomes ours." },
@@ -55,6 +56,7 @@ export function FutureView() {
       <div className={`wish-note${selectedWish ? " is-visible" : ""}`} aria-live="polite">
         {selectedWish ? <><span>♡ A NOTE FOR THIS WISH</span><p>{selectedWish.note}</p></> : <><span>CHOOSE A LITTLE WISH</span><p>Tap a card to open it.</p></>}
       </div>
+      <FutureProposal />
       <p className="future-footnote">The best plans are the ones we both choose. <span aria-hidden="true">∞</span></p>
     </main>
   );

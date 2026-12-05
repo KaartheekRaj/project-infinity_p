@@ -137,7 +137,6 @@ export default function BirthdayOpening() {
           <button type="button" className="birthday-film__control" onClick={() => { setElapsed(0); setIsPaused(false); }} disabled={!durationMs}>
             Replay birthday
           </button>
-          <button type="button" className="birthday-film__skip" onClick={() => router.replace("/story")}>Continue to our story <span aria-hidden="true">↗</span></button>
         </div>
       </div>
     </main>

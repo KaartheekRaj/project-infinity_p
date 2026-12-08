@@ -4,7 +4,7 @@ import {
   previewPrivateChatImports,
   type ChatExportInput,
 } from "@/lib/private-chat-archive";
-import { hasPrivateSession } from "@/lib/private-session";
+import { hasInstaChatSession } from "@/lib/instachat-session";
 
 export const runtime = "nodejs";
 
@@ -20,7 +20,7 @@ function jsonError(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  if (!(await hasPrivateSession())) return jsonError("Sign in to update this private archive.", 401);
+  if (!(await hasInstaChatSession())) return jsonError("Unlock InstaChat to update this private archive.", 401);
 
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > maxTotalBytes + 128 * 1024) {

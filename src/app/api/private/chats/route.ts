@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchPrivateChatMessages } from "@/lib/private-chat-archive";
-import { hasPrivateSession } from "@/lib/private-session";
+import { hasInstaChatSession } from "@/lib/instachat-session";
 
 function validDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -9,7 +9,7 @@ function validDate(value: string) {
 }
 
 export async function GET(request: Request) {
-  if (!(await hasPrivateSession())) {
+  if (!(await hasInstaChatSession())) {
     return NextResponse.json(
       { error: "Sign in to view these conversations." },
       { status: 401, headers: { "Cache-Control": "private, no-store" } },

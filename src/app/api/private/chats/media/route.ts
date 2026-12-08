@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { readPrivateChatMedia } from "@/lib/private-chat-archive";
-import { hasPrivateSession } from "@/lib/private-session";
+import { hasInstaChatSession } from "@/lib/instachat-session";
 
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  if (!(await hasPrivateSession())) {
+  if (!(await hasInstaChatSession())) {
     return new NextResponse(null, {
       status: 401,
       headers: { "Cache-Control": "private, no-store" },

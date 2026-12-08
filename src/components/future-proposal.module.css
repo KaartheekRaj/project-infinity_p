@@ -38,6 +38,29 @@
 .entryButton small { color: #c9b6cf; font: 0.7rem/1.4 Arial, sans-serif; }
 .entryArrow { margin-left: auto; color: #f1ca8a; font-size: 1.15rem; }
 
+.responseCheck {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: min(100%, 720px);
+  margin: 0.65rem auto 0;
+  text-align: center;
+}
+
+.checkButton {
+  border: 0;
+  background: transparent;
+  color: #e8b8dc;
+  font: 700 0.72rem Arial, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  cursor: pointer;
+}
+
+.checkButton:disabled { cursor: wait; opacity: 0.65; }
+.responseDisclosure { max-width: 32rem; margin: 0.25rem 0 0; color: #bba9c2; font: 0.7rem/1.55 Arial, sans-serif; }
+.savedStatus { margin: 0; color: #f3d7ea; font: 0.75rem/1.5 Arial, sans-serif; }
+
 .backdrop {
   position: fixed;
   z-index: 100;
@@ -190,7 +213,7 @@
 }
 
 .translation span { color: #bda8c3; font: 700 0.55rem Arial, sans-serif; letter-spacing: 0.17em; text-transform: uppercase; }
-.gentleNote { max-width: 30rem; margin: 1rem 0 1.2rem; color: #c4b4ca; font: italic 0.82rem/1.6 Georgia, serif; }
+.gentleNote { max-width: 30rem; margin: 1rem 0 0.5rem; color: #c4b4ca; font: italic 0.82rem/1.6 Georgia, serif; }
 .answerButtons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
 .languageCount { margin-top: 1rem; color: #9f89a9; font: 700 0.52rem Arial, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
 .responseHeart { color: #edacd8; font: 4rem/1 Georgia, serif; animation: heartbeat 1.8s ease-in-out infinite; }

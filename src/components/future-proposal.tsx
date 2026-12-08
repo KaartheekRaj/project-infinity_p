@@ -37,6 +37,7 @@ const proposalTranslations = [
 ] as const;
 
 type ProposalStage = "gate" | "ask" | "yes" | "time" | null;
+type SavedProposalResponse = { choice: "yes" | "time"; respondedAt: string };
 
 export default function FutureProposal() {
   const [stage, setStage] = useState<ProposalStage>(null);
@@ -44,6 +45,10 @@ export default function FutureProposal() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [translationIndex, setTranslationIndex] = useState(0);
+  const [responseError, setResponseError] = useState("");
+  const [savedResponse, setSavedResponse] = useState<SavedProposalResponse | null>(null);
+  const [responseStatus, setResponseStatus] = useState("");
+  const [checkingResponse, setCheckingResponse] = useState(false);
 
   useEffect(() => {
     if (stage !== "ask") return;
@@ -91,6 +96,44 @@ export default function FutureProposal() {
     }
   }
 
+  async function submitAnswer(choice: "yes" | "time") {
+    if (busy) return;
+    setBusy(true);
+    setResponseError("");
+    try {
+      const response = await fetch("/api/future/response", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ choice }),
+      });
+      const result = await response.json() as { error?: string; response?: SavedProposalResponse };
+      if (!response.ok || !result.response) throw new Error(result.error || "Your choice could not be saved. Please try again.");
+      setSavedResponse(result.response);
+      setStage(choice);
+    } catch (caught) {
+      setResponseError(caught instanceof Error ? caught.message : "Your choice could not be saved. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function checkSavedResponse() {
+    setCheckingResponse(true);
+    setResponseStatus("");
+    try {
+      const response = await fetch("/api/future/response", { cache: "no-store" });
+      const result = await response.json() as { error?: string; response?: SavedProposalResponse | null };
+      if (!response.ok) throw new Error(result.error || "The saved response could not be checked.");
+      setSavedResponse(result.response ?? null);
+      setResponseStatus(result.response ? "A response is saved below." : "No response has been saved yet.");
+    } catch (caught) {
+      setResponseStatus(caught instanceof Error ? caught.message : "The saved response could not be checked.");
+    } finally {
+      setCheckingResponse(false);
+    }
+  }
+
   const translation = proposalTranslations[translationIndex];
 
   return (
@@ -100,6 +143,18 @@ export default function FutureProposal() {
         <span><strong>A question from my heart</strong><small>Open only when you feel ready</small></span>
         <span className={styles.entryArrow} aria-hidden="true">↗</span>
       </button>
+      <div className={styles.responseCheck}>
+        <button className={styles.checkButton} type="button" onClick={checkSavedResponse} disabled={checkingResponse}>
+          {checkingResponse ? "Checking…" : "Check saved response"}
+        </button>
+        <p className={styles.responseDisclosure}>Choices are saved privately so you can check them here later. No message is sent automatically; a later choice replaces the earlier one.</p>
+        {responseStatus ? <p className={styles.savedStatus} role="status">{responseStatus}</p> : null}
+        {savedResponse ? (
+          <p className={styles.savedStatus}>
+            {savedResponse.choice === "yes" ? "Yes, with all my heart" : "I need time to think"} · {new Date(savedResponse.respondedAt).toLocaleString()}
+          </p>
+        ) : null}
+      </div>
 
       {stage ? (
         <div className={styles.backdrop} role="presentation" onMouseDown={(event) => {
@@ -138,17 +193,20 @@ export default function FutureProposal() {
                   <span>{translation.language}</span>{translation.phrase}
                 </p>
                 <p className={styles.gentleNote}>Only if and when it feels right for you. There is no pressure and no deadline.</p>
+                <p className={styles.responseDisclosure}>Your choice is saved privately for later checking on this page. Nothing is sent to anyone automatically, and you can change your choice anytime.</p>
                 <div className={styles.answerButtons}>
-                  <button className={styles.primaryButton} type="button" onClick={() => setStage("yes")}>Yes, with all my heart</button>
-                  <button className={styles.secondaryButton} type="button" onClick={() => setStage("time")}>I need time to think</button>
+                  <button className={styles.primaryButton} type="button" onClick={() => submitAnswer("yes")} disabled={busy}>{busy ? "Saving privately…" : "Yes, with all my heart"}</button>
+                  <button className={styles.secondaryButton} type="button" onClick={() => submitAnswer("time")} disabled={busy}>{busy ? "Saving privately…" : "I need time to think"}</button>
                 </div>
+                {responseError ? <p className={styles.error} role="alert">{responseError}</p> : null}
                 <span className={styles.languageCount}>A little question, in {proposalTranslations.length} languages</span>
               </div>
             ) : (
               <div className={styles.response}>
                 <span className={styles.responseHeart} aria-hidden="true">{stage === "yes" ? "♡" : "✧"}</span>
                 <h2 id="proposal-title">{stage === "yes" ? "I’ll treasure your yes." : "Take all the time you need."}</h2>
-                <p>{stage === "yes" ? "Thank you for choosing this with me. We can talk about our hopes, our families, and the future together, whenever you feel ready." : "This question comes with no deadline. Your feelings matter most, and we can talk whenever you want."}</p>
+                <p>{stage === "yes" ? "Thank you for sharing your answer. We can talk about our hopes, our families, and the future together, whenever you feel ready." : "This question comes with no deadline. Your feelings matter most, and we can talk whenever you want."}</p>
+                <p className={styles.responseDisclosure}>Your choice was saved privately on this website. No automatic notification was sent.</p>
                 <button className={styles.secondaryButton} type="button" onClick={closeProposal}>Close this little moment</button>
               </div>
             )}

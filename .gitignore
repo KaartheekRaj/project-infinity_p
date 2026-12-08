@@ -36,6 +36,7 @@ yarn-error.log*
 
 # Private Instagram export and original media
 /Insta_feed/
+/.private-data/
 
 # vercel
 .vercel
